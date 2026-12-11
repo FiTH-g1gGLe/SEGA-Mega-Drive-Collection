@@ -30,11 +30,17 @@ export default {
       }).toString()
       const res = await fetch(api)
       const text = await res.text()
+      // Second test: developer credentials only (no member login), to tell the two apart
+      const devOnly = new URL('https://api.screenscraper.fr/api2/systemesListe.php')
+      devOnly.search = new URLSearchParams({ devid: env.SS_DEVID!, devpassword: env.SS_DEVPASSWORD!, softname: 'MDPALArchive', output: 'json' }).toString()
+      const dres = await fetch(devOnly)
+      const devCheck = { status: dres.status, message: dres.ok ? 'developer credentials OK' : (await dres.text()).slice(0, 120) }
+      const lengths = { SS_USER: env.SS_USER!.length, SS_PASSWORD: env.SS_PASSWORD!.length, userHasSpaces: /\s/.test(env.SS_USER!), passwordHasEdgeSpaces: env.SS_PASSWORD!.trim() !== env.SS_PASSWORD }
       try {
         const u = JSON.parse(text).response.ssuser
         return json({ ok: true, user: u.id, maxThreads: u.maxthreads, requestsToday: u.requeststoday, maxRequestsPerDay: u.maxrequestsperday })
       } catch {
-        return json({ ok: false, status: res.status, message: text.slice(0, 200) }, 502)
+        return json({ ok: false, status: res.status, message: text.slice(0, 200), devCheck, lengths }, 502)
       }
     }
 
