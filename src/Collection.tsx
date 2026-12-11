@@ -22,6 +22,8 @@ export default function Collection({ games, openKey, onOpen, admin, onAdd }: { g
   const [players, setPlayers] = useState('')
   const [sort, setSort] = useState<Sort>('title')
   const [view, setView] = useState<'grid' | 'list'>('grid')
+  const [more, setMore] = useState(false)
+  const active = [genre, publisher, players].filter(Boolean).length
 
   const opts = (k: 'genre' | 'publisher' | 'players') =>
     [...new Set(games.map((g) => g[k]).filter(Boolean) as string[])].sort((a, b) => a.localeCompare(b))
@@ -46,6 +48,9 @@ export default function Collection({ games, openKey, onOpen, admin, onAdd }: { g
           <label className="flex min-w-[220px] flex-1"><span className="sr-only">Search</span>
             <input type="search" value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search title or publisher…"
               className="min-h-11 w-full rounded-[10px] border border-line bg-bg px-3.5 text-ink placeholder:text-[#7D8799]" /></label>
+          <button onClick={() => setMore(!more)} aria-expanded={more} className="min-h-11 rounded-[10px] border border-line px-4 text-sm sm:hidden">
+            Filters{active ? ` (${active})` : ''}</button>
+          <div className={`${more ? 'flex' : 'hidden'} w-full flex-wrap items-center gap-2.5 sm:flex sm:w-auto`}>
           <label><span className="sr-only">Genre</span><select className={select} value={genre} onChange={(e) => setGenre(e.target.value)}>
             <option value="">All genres</option>{genres.map((x) => <option key={x}>{x}</option>)}</select></label>
           <label><span className="sr-only">Publisher</span><select className={`${select} max-w-[180px]`} value={publisher} onChange={(e) => setPublisher(e.target.value)}>
@@ -59,6 +64,7 @@ export default function Collection({ games, openKey, onOpen, admin, onAdd }: { g
               <button key={v} onClick={() => setView(v)} aria-pressed={view === v}
                 className={`min-h-[38px] rounded-[7px] px-3.5 text-[13px] font-medium ${view === v ? 'bg-cobalt text-white' : 'text-ink'}`}>
                 {v === 'grid' ? 'Cover grid' : 'Compact list'}</button>))}
+          </div>
           </div>
           {admin && <button onClick={onAdd} className="min-h-11 rounded-[10px] border border-line px-4 text-sm font-semibold hover:bg-surface-high">+ Add game</button>}
         </div>
