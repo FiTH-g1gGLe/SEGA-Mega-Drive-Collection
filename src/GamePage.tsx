@@ -77,7 +77,7 @@ export default function GamePage({ game, prev, next, admin, onBack, onGo, onTogg
 
         <div className="grid gap-8 lg:grid-cols-[minmax(0,440px)_minmax(0,1fr)]">
           {/* gallery */}
-          <div>
+          <div className="mx-auto w-full max-w-[260px] sm:max-w-[340px] lg:max-w-none">
             <button onClick={() => setBig(current.src)} className="block w-full overflow-hidden rounded-xl bg-surface-high shadow-2xl shadow-black/50" aria-label={`View ${current.label} larger`}>
               <img src={current.src} alt={`${game.title} — ${current.label}`}
                 className={`w-full ${current.id === 'front' ? 'aspect-[785/1079] object-cover' : 'aspect-[785/1079] object-contain p-3'} ${o || current.id !== 'front' ? '' : 'grayscale'}`} />
