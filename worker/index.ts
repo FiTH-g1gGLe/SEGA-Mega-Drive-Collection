@@ -12,7 +12,7 @@ type SeedGame = (typeof gamesData)[number]
 const json = (data: unknown, status = 200, extra: Record<string, string> = {}) =>
   new Response(JSON.stringify(data), { status, headers: { 'content-type': 'application/json', ...extra } })
 
-const BATCH = 5 // games per scheduled run (each game = 1-2 lookups + up to 5 images; keeps under the 50-request limit)
+const BATCH = 15 // games per run (info only: 1-2 lookups each; images are fetched the first time someone views them)
 const PREFETCH = ['box-2D', 'box-2D-back', 'support-2D', 'sstitle', 'ss'] as const
 
 /** Download a game's images once and keep them in R2. */
@@ -59,7 +59,6 @@ async function fetchBatch(env: Env, limit = BATCH) {
            publisher=excluded.publisher, developer=excluded.developer, release=excluded.release, genre=excluded.genre,
            media_json=excluded.media_json, status='ok', tries=game_meta.tries+1, fetched_at=datetime('now')`,
       ).bind(g.key, s.ss_id, s.description, s.players, s.publisher, s.developer, s.release, s.genre, s.media_json).run()
-      await storeMedia(env, g.key, s.ss_id, JSON.parse(s.media_json), !!g.cover)
       done.push(g.key)
     } else {
       const status = error ? 'error' : 'notfound'

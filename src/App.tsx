@@ -1,47 +1,59 @@
-import { useMemo, useState } from 'react'
-import games from '../data/games.json'
+import { useEffect, useMemo, useState } from 'react'
+import { type Game, owned, status, value } from './data'
+import Header from './Header'
+import Collection from './Collection'
+import Completion from './Completion'
+import GamePanel from './GamePanel'
 
-type Game = { title: string; cover: string | null; pc_img: string; year: string; publisher?: string }
+export type Page = 'collection' | 'completion'
 
-const list = games as Game[]
+const pageFromPath = (): Page => (location.pathname.startsWith('/completion') ? 'completion' : 'collection')
 
 export default function App() {
-  const [q, setQ] = useState('')
-  const shown = useMemo(() => list.filter((g) => g.title.toLowerCase().includes(q.toLowerCase())), [q])
+  const [games, setGames] = useState<Game[] | null>(null)
+  const [error, setError] = useState('')
+  const [page, setPage] = useState<Page>(pageFromPath)
+  const [openKey, setOpenKey] = useState<string | null>(() => new URLSearchParams(location.search).get('game'))
+
+  useEffect(() => {
+    fetch('/api/games').then((r) => (r.ok ? r.json() : Promise.reject(r.status))).then((x) => setGames(x as Game[])).catch(() => setError('Could not load the collection.'))
+    const onPop = () => { setPage(pageFromPath()); setOpenKey(new URLSearchParams(location.search).get('game')) }
+    addEventListener('popstate', onPop)
+    return () => removeEventListener('popstate', onPop)
+  }, [])
+
+  const go = (p: Page, game: string | null = null) => {
+    const url = (p === 'completion' ? '/completion' : '/') + (game ? `?game=${game}` : '')
+    history.pushState(null, '', url)
+    setPage(p); setOpenKey(game)
+    if (!game) scrollTo({ top: 0 })
+  }
+
+  const stats = useMemo(() => {
+    const list = games ?? []
+    const own = list.filter(owned)
+    const cib = own.filter((g) => status(g).code === 'cib')
+    const total = own.reduce((s, g) => s + (value(g) ?? 0), 0)
+    return { total: list.length, owned: own.length, cib: cib.length, value: total }
+  }, [games])
+
+  const open = games?.find((g) => g.key === openKey) ?? null
+
   return (
-    <div className="min-h-screen font-sans">
-      <header className="sticky top-0 z-10 border-b border-line bg-[#141923]">
-        <div className="mx-auto flex max-w-[1600px] flex-wrap items-center gap-4 px-6 py-3">
-          <span className="flex items-center gap-2.5">
-            <span aria-hidden className="flex gap-[3px]">
-              <span className="h-[22px] w-[7px] rounded-sm bg-cobalt" />
-              <span className="h-[22px] w-[7px] rounded-sm bg-crimson" />
-            </span>
-            <span className="font-display text-[19px] font-bold tracking-wide">MEGA DRIVE PAL ARCHIVE</span>
-          </span>
-          <span className="ml-auto rounded-full border border-line px-3.5 py-2 font-mono text-[13px] text-muted">{list.length} PAL games</span>
+    <div className="min-h-screen font-sans text-ink">
+      <Header page={page} go={go} stats={stats} />
+      {error && <p className="mx-auto max-w-[1600px] px-6 py-10 text-[#FFB4B0]">{error}</p>}
+      {!games && !error && <p className="mx-auto max-w-[1600px] px-6 py-10 text-muted">Loading the collection…</p>}
+      {games && (
+        <div className="mx-auto flex max-w-[1600px] items-start gap-6 px-4 pb-16 pt-5 sm:px-6">
+          <div className="min-w-0 flex-1">
+            {page === 'collection'
+              ? <Collection games={games} openKey={openKey} onOpen={(k) => go('collection', k)} />
+              : <Completion games={games} stats={stats} onOpen={(k) => go('collection', k)} />}
+          </div>
+          {open && <GamePanel game={open} onClose={() => go(page)} />}
         </div>
-      </header>
-      <main className="mx-auto max-w-[1600px] px-6 py-5">
-        <label className="block">
-          <span className="sr-only">Search</span>
-          <input type="search" value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search title…"
-            className="min-h-11 w-full rounded-[10px] border border-line bg-surface px-4 text-ink placeholder:text-muted" />
-        </label>
-        <p className="mt-3 font-mono text-xs text-muted">Showing {shown.length} of {list.length}</p>
-        <div className="mt-4 grid grid-cols-[repeat(auto-fill,minmax(150px,1fr))] gap-x-4 gap-y-5">
-          {shown.map((g) => (
-            <div key={g.title}>
-              <div className="aspect-[785/1079] overflow-hidden rounded-lg bg-surface-high">
-                <img loading="lazy" alt="" className="h-full w-full object-cover"
-                  src={g.cover ? `/covers/${g.cover}.webp` : g.pc_img.replace('/60.jpg', '/240.jpg')} />
-              </div>
-              <p className="mt-2 text-sm font-semibold leading-tight">{g.title}</p>
-              <p className="mt-0.5 font-mono text-xs text-muted">{g.year}{g.publisher ? ` · ${g.publisher}` : ''}</p>
-            </div>
-          ))}
-        </div>
-      </main>
+      )}
     </div>
   )
 }

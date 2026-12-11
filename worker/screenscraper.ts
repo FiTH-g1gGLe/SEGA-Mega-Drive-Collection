@@ -85,5 +85,5 @@ export async function findGame(env: SSEnv, title: string, nointro: string | null
 
 /** URL for downloading one media file of a game (credentials added server-side). */
 export function mediaUrl(env: SSEnv, ssId: string, type: string, region: string, maxwidth = 800) {
-  return ssUrl(env, 'mediaJeu.php', { systemeid: MEGADRIVE, jeuid: ssId, media: region ? `${type}(${region})` : type, maxwidth: String(maxwidth) })
+  return ssUrl(env, 'mediaJeu.php', { systemeid: MEGADRIVE, jeuid: ssId, media: region ? `${type}(${region})` : type, maxwidth: String(maxwidth), outputformat: type.startsWith('ss') ? 'png' : 'jpg' })
 }
