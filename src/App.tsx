@@ -69,7 +69,7 @@ export default function App() {
       {error && <p className="mx-auto max-w-[1600px] px-6 py-10 text-[#FFB4B0]">{error}</p>}
       {!games && !error && <p className="mx-auto max-w-[1600px] px-6 py-10 text-muted">Loading the collection…</p>}
       {games && (
-        <main className="mx-auto max-w-[1600px] px-4 pb-16 pt-5 sm:px-6">
+        <main className="mx-auto max-w-[1600px] px-4 pb-32 pt-5 sm:px-6 sm:pb-16">
           <div hidden={page !== 'collection'}><Collection games={games} admin={admin} onAdd={() => setDialog('add')} onOpen={(k) => { scrollMemo.current = scrollY; go('game', k) }} onList={setLastList} stats={stats} /></div>
           {page === 'completion' && <Completion games={games} stats={stats} onOpen={(k) => go('game', k)} admin={admin} />}
           {page === 'game' && (open

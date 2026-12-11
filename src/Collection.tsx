@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import { BookOpen, CircleDashed, Disc3, Gamepad2, LayoutGrid, Library, List, Package, Plus, Search, SlidersHorizontal, Sparkles, Trophy } from 'lucide-react'
 import Banner from './Banner'
 import { type Game, coverUrl, gbp, owned, pct, status, value } from './data'
@@ -45,6 +45,14 @@ export default function Collection({ games, onOpen, admin, onAdd, onList, stats 
     return list
   }, [games, filter, q, genre, publisher, players, sort])
   useEffect(() => onList(shown.map((g) => g.key)), [shown])
+  // On phones, typing in the bottom search bar jumps back up to the results if you'd scrolled past them.
+  const results = useRef<HTMLElement>(null)
+  useEffect(() => {
+    const el = results.current
+    if (!el || !q || !window.matchMedia('(max-width: 639px)').matches) return
+    const top = el.getBoundingClientRect().top + window.scrollY - 70
+    if (window.scrollY > top) window.scrollTo({ top })
+  }, [q])
 
   const hero = [
     { Icon: Gamepad2, label: 'Owned', value: `${stats.owned}`, sub: `of ${stats.total} PAL games`, color: '#7FA8F5' },
@@ -68,15 +76,16 @@ export default function Collection({ games, onOpen, admin, onAdd, onList, stats 
         </div>
       </Banner>
 
-      <section aria-label="Search and filters" className="rounded-[14px] border border-line bg-surface p-3 sm:p-4">
-        <div className="flex flex-wrap items-center gap-2.5">
-          <label className="relative flex min-w-[220px] flex-1"><span className="sr-only">Search</span>
+      <section ref={results} aria-label="Search and filters" className="rounded-[14px] border border-line bg-surface p-3 sm:p-4">
+        {/* On phones this bar is pinned to the bottom of the screen so search is always in reach */}
+        <div className="fixed inset-x-0 bottom-0 z-30 flex flex-wrap items-center gap-2 border-t border-line bg-[#141923]/95 px-3 pt-2.5 pb-[max(10px,env(safe-area-inset-bottom))] shadow-[0_-8px_24px_rgba(0,0,0,0.45)] backdrop-blur sm:static sm:z-auto sm:gap-2.5 sm:border-0 sm:bg-transparent sm:p-0 sm:shadow-none sm:backdrop-blur-none">
+          <label className="relative flex min-w-0 flex-1 sm:min-w-[220px]"><span className="sr-only">Search</span>
             <Search size={17} aria-hidden className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-muted" />
             <input type="search" value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search title or publisher…"
               className="min-h-11 w-full rounded-[10px] border border-line bg-bg pl-10 pr-3.5 text-ink placeholder:text-[#7D8799]" /></label>
-          <button onClick={() => setMore(!more)} aria-expanded={more} className="inline-flex min-h-11 items-center gap-2 rounded-[10px] border border-line px-4 text-sm sm:hidden">
+          <button onClick={() => setMore(!more)} aria-expanded={more} className={`inline-flex min-h-11 items-center gap-2 rounded-[10px] border px-3.5 text-sm sm:hidden ${more || active ? 'border-cobalt bg-cobalt text-white' : 'border-line bg-bg'}`}>
             <SlidersHorizontal size={16} /> Filters{active ? ` (${active})` : ''}</button>
-          <div className={`${more ? 'flex' : 'hidden'} w-full flex-wrap items-center gap-2.5 sm:flex sm:w-auto`}>
+          <div className={`${more ? 'flex' : 'hidden'} order-first w-full flex-wrap items-center gap-2 pb-1 sm:order-none sm:flex sm:w-auto sm:gap-2.5 sm:pb-0`}>
           <label><span className="sr-only">Genre</span><select className={select} value={genre} onChange={(e) => setGenre(e.target.value)}>
             <option value="">All genres</option>{genres.map((x) => <option key={x}>{x}</option>)}</select></label>
           <label><span className="sr-only">Publisher</span><select className={`${select} max-w-[180px]`} value={publisher} onChange={(e) => setPublisher(e.target.value)}>
@@ -92,9 +101,9 @@ export default function Collection({ games, onOpen, admin, onAdd, onList, stats 
                 {v === 'grid' ? <><LayoutGrid size={15} /> Covers</> : <><List size={15} /> List</>}</button>))}
           </div>
           </div>
-          {admin && <button onClick={onAdd} className="inline-flex min-h-11 items-center gap-1.5 rounded-[10px] border border-line px-4 text-sm font-semibold hover:bg-surface-high"><Plus size={16} /> Add game</button>}
+          {admin && <button onClick={onAdd} aria-label="Add game" className="inline-flex min-h-11 items-center gap-1.5 rounded-[10px] border border-line bg-bg px-3.5 text-sm font-semibold hover:bg-surface-high sm:bg-transparent sm:px-4"><Plus size={16} /><span className="hidden sm:inline"> Add game</span></button>}
         </div>
-        <div className="mt-3.5 flex flex-nowrap items-center gap-2 overflow-x-auto border-t border-line pt-3.5 sm:flex-wrap">
+        <div className="flex flex-nowrap items-center gap-2 overflow-x-auto sm:mt-3.5 sm:flex-wrap sm:border-t sm:border-line sm:pt-3.5">
           {FILTERS.map(([id, label, fn, Icon]) => (
             <button key={id} onClick={() => setFilter(id)} aria-pressed={filter === id}
               className={`inline-flex min-h-9 shrink-0 items-center gap-1.5 rounded-full border px-3.5 text-[13px] font-medium ${filter === id ? 'border-cobalt bg-cobalt text-white' : 'border-line text-[#C4C6CF] hover:border-[#3A4458]'}`}>
