@@ -1,70 +1,148 @@
-interface Env {
+import gamesData from '../data/games.json'
+import { findGame, mediaUrl, summarise, ssUrl, type SSEnv } from './screenscraper'
+
+interface Env extends SSEnv {
   ASSETS: Fetcher
   DB: D1Database
-  SS_DEVID?: string
-  SS_DEVPASSWORD?: string
-  SS_USER?: string
-  SS_PASSWORD?: string
+  MEDIA?: R2Bucket
 }
 
-const json = (data: unknown, status = 200) =>
-  new Response(JSON.stringify(data, null, 2), { status, headers: { 'content-type': 'application/json' } })
+type SeedGame = (typeof gamesData)[number]
+
+const json = (data: unknown, status = 200, extra: Record<string, string> = {}) =>
+  new Response(JSON.stringify(data), { status, headers: { 'content-type': 'application/json', ...extra } })
+
+const BATCH = 8 // games per scheduled run (keeps well under the per-run request limit)
+
+async function seedIfEmpty(env: Env) {
+  const row = await env.DB.prepare('SELECT COUNT(*) AS n FROM games').first<{ n: number }>()
+  if ((row?.n ?? 0) > 0) return 0
+  const cols = ['key', 'title', 'pc_id', 'pc_slug', 'loose', 'cib', 'new', 'item_box', 'genre', 'year', 'players', 'publisher', 'developer', 'cover', 'pc_img', 'nointro'] as const
+  const stmt = env.DB.prepare(`INSERT OR IGNORE INTO games (${cols.join(',')}) VALUES (${cols.map(() => '?').join(',')})`)
+  const rows = (gamesData as SeedGame[]).map((g) => stmt.bind(...cols.map((c) => (g as any)[c] ?? null)))
+  for (let i = 0; i < rows.length; i += 100) await env.DB.batch(rows.slice(i, i + 100))
+  return rows.length
+}
+
+/** Fetch ScreenScraper info for the next few games that don't have it yet. */
+async function fetchBatch(env: Env, limit = BATCH) {
+  const todo = await env.DB.prepare(
+    `SELECT g.key, g.title, g.nointro FROM games g LEFT JOIN game_meta m ON m.game_key = g.key
+     WHERE m.game_key IS NULL OR (m.status = 'error' AND m.tries < 3) ORDER BY g.title LIMIT ?`,
+  ).bind(limit).all<{ key: string; title: string; nointro: string | null }>()
+  const done: string[] = []
+  for (const g of todo.results) {
+    const { game, error } = await findGame(env, g.title, g.nointro)
+    if (game) {
+      const s = summarise(game)
+      await env.DB.prepare(
+        `INSERT INTO game_meta (game_key, ss_id, description, players, publisher, developer, release, genre, media_json, status, tries)
+         VALUES (?,?,?,?,?,?,?,?,?,'ok',1)
+         ON CONFLICT(game_key) DO UPDATE SET ss_id=excluded.ss_id, description=excluded.description, players=excluded.players,
+           publisher=excluded.publisher, developer=excluded.developer, release=excluded.release, genre=excluded.genre,
+           media_json=excluded.media_json, status='ok', tries=game_meta.tries+1, fetched_at=datetime('now')`,
+      ).bind(g.key, s.ss_id, s.description, s.players, s.publisher, s.developer, s.release, s.genre, s.media_json).run()
+      done.push(g.key)
+    } else {
+      const status = error ? 'error' : 'notfound'
+      await env.DB.prepare(
+        `INSERT INTO game_meta (game_key, status, tries, description) VALUES (?,?,1,?)
+         ON CONFLICT(game_key) DO UPDATE SET status=excluded.status, tries=game_meta.tries+1, description=excluded.description, fetched_at=datetime('now')`,
+      ).bind(g.key, status, error ?? null).run()
+      if (error?.startsWith('429') || error?.startsWith('430') || error?.startsWith('431')) break // quota / rate limit: stop for now
+    }
+  }
+  return { processed: todo.results.length, found: done.length }
+}
+
+async function listGames(env: Env) {
+  const r = await env.DB.prepare(
+    `SELECT g.key, g.title, g.year, COALESCE(g.publisher, m.publisher) AS publisher, COALESCE(m.genre, g.genre) AS genre,
+            COALESCE(m.players, g.players) AS players, g.loose, g.cib, g.item_box, g.cover, g.pc_img,
+            m.ss_id, m.media_json, COALESCE(c.cart,0) AS cart, COALESCE(c.box,0) AS box, COALESCE(c.manual,0) AS manual
+     FROM games g LEFT JOIN game_meta m ON m.game_key = g.key LEFT JOIN collection c ON c.game_key = g.key
+     WHERE g.hidden = 0 ORDER BY g.title COLLATE NOCASE`,
+  ).all()
+  return r.results.map((g: any) => {
+    const media = g.media_json ? Object.keys(JSON.parse(g.media_json)) : []
+    delete g.media_json
+    return { ...g, media }
+  })
+}
 
 export default {
   async fetch(request: Request, env: Env): Promise<Response> {
     const url = new URL(request.url)
+    const path = url.pathname
 
-    if (url.pathname === '/api/health') {
-      const row = await env.DB.prepare('SELECT COUNT(*) AS n FROM collection').first<{ n: number }>()
-      return json({ ok: true, owned: row?.n ?? 0 })
+    if (path === '/api/health') {
+      const n = await env.DB.prepare(`SELECT (SELECT COUNT(*) FROM games) AS games, (SELECT COUNT(*) FROM collection WHERE cart+box+manual>0) AS owned,
+        (SELECT COUNT(*) FROM game_meta WHERE status='ok') AS info_ok, (SELECT COUNT(*) FROM game_meta WHERE status='notfound') AS info_notfound,
+        (SELECT COUNT(*) FROM game_meta WHERE status='error') AS info_error`).first()
+      return json({ ok: true, r2: !!env.MEDIA, ...n })
     }
 
-    // Checks the ScreenScraper secrets work, without ever returning them.
-    if (url.pathname === '/api/screenscraper/check') {
-      const missing = ['SS_DEVID', 'SS_DEVPASSWORD', 'SS_USER', 'SS_PASSWORD'].filter((k) => !env[k as keyof Env])
-      if (missing.length) return json({ ok: false, missing }, 500)
-      const api = new URL('https://api.screenscraper.fr/api2/ssuserInfos.php')
-      api.search = new URLSearchParams({
-        devid: env.SS_DEVID!, devpassword: env.SS_DEVPASSWORD!, softname: 'MDPALArchive', output: 'json',
-        ssid: env.SS_USER!, sspassword: env.SS_PASSWORD!,
-      }).toString()
-      const res = await fetch(api)
+    if (path === '/api/games') {
+      await seedIfEmpty(env)
+      return json(await listGames(env), 200, { 'cache-control': 'no-store' })
+    }
+
+    const one = path.match(/^\/api\/games\/([a-z0-9-]+)$/)
+    if (one) {
+      const g = await env.DB.prepare(
+        `SELECT g.*, m.description, m.release, m.developer AS ss_developer, m.publisher AS ss_publisher, m.players AS ss_players, m.ss_id, m.media_json
+         FROM games g LEFT JOIN game_meta m ON m.game_key = g.key WHERE g.key = ?`,
+      ).bind(one[1]).first<any>()
+      if (!g) return json({ error: 'not found' }, 404)
+      g.media = g.media_json ? JSON.parse(g.media_json) : {}
+      delete g.media_json
+      return json(g)
+    }
+
+    // Images from ScreenScraper: served from R2 when stored, otherwise fetched once and cached at the edge.
+    const med = path.match(/^\/api\/media\/([a-z0-9-]+)\/([A-Za-z0-9-]+)$/)
+    if (med) {
+      const [, key, type] = med
+      const r2key = `${key}/${type}`
+      if (env.MEDIA) {
+        const obj = await env.MEDIA.get(r2key)
+        if (obj) return new Response(obj.body, { headers: { 'content-type': obj.httpMetadata?.contentType ?? 'image/png', 'cache-control': 'public, max-age=31536000, immutable' } })
+      }
+      const cache = (caches as unknown as { default: Cache }).default
+      const hit = await cache.match(request)
+      if (hit) return hit
+      const m = await env.DB.prepare('SELECT ss_id, media_json FROM game_meta WHERE game_key = ?').bind(key).first<{ ss_id: string; media_json: string }>()
+      const info = m?.media_json ? JSON.parse(m.media_json)[type] : null
+      if (!m?.ss_id || !info) return new Response('no image', { status: 404 })
+      const res = await fetch(mediaUrl(env, m.ss_id, type, info.region))
+      if (!res.ok || !(res.headers.get('content-type') ?? '').startsWith('image')) return new Response('image unavailable', { status: 502 })
+      const buf = await res.arrayBuffer()
+      const ct = res.headers.get('content-type') ?? 'image/png'
+      if (env.MEDIA) await env.MEDIA.put(r2key, buf, { httpMetadata: { contentType: ct } })
+      const out = new Response(buf, { headers: { 'content-type': ct, 'cache-control': 'public, max-age=31536000, immutable' } })
+      await cache.put(request, out.clone())
+      return out
+    }
+
+    // Checks the ScreenScraper logins work, without ever returning them.
+    if (path === '/api/screenscraper/check') {
+      const res = await fetch(ssUrl(env, 'ssuserInfos.php', {}))
       const text = await res.text()
-      // Second test: developer credentials only (no member login), to tell the two apart
-      const devOnly = new URL('https://api.screenscraper.fr/api2/systemesListe.php')
-      devOnly.search = new URLSearchParams({ devid: env.SS_DEVID!, devpassword: env.SS_DEVPASSWORD!, softname: 'MDPALArchive', output: 'json' }).toString()
-      const dres = await fetch(devOnly)
-      const devCheck = { status: dres.status, message: dres.ok ? 'developer credentials OK' : (await dres.text()).slice(0, 120) }
-      const lengths = { SS_USER: env.SS_USER!.length, SS_PASSWORD: env.SS_PASSWORD!.length, userHasSpaces: /\s/.test(env.SS_USER!), passwordHasEdgeSpaces: env.SS_PASSWORD!.trim() !== env.SS_PASSWORD }
       try {
         const u = JSON.parse(text).response.ssuser
         return json({ ok: true, user: u.id, maxThreads: u.maxthreads, requestsToday: u.requeststoday, maxRequestsPerDay: u.maxrequestsperday })
-      } catch {
-        return json({ ok: false, status: res.status, message: text.slice(0, 200), devCheck, lengths }, 502)
-      }
-    }
-
-    // Looks up one game on ScreenScraper (Mega Drive = system 1), with or without the member login.
-    if (url.pathname === '/api/screenscraper/game') {
-      const api = new URL('https://api.screenscraper.fr/api2/jeuInfos.php')
-      const p: Record<string, string> = { devid: env.SS_DEVID!, devpassword: env.SS_DEVPASSWORD!, softname: 'MDPALArchive', output: 'json',
-        systemeid: '1', romtype: 'rom', romnom: (url.searchParams.get('name') || 'Streets of Rage 2') + ' (Europe).md' }
-      if (url.searchParams.get('member') === '1') { p.ssid = env.SS_USER!; p.sspassword = env.SS_PASSWORD! }
-      api.search = new URLSearchParams(p).toString()
-      const res = await fetch(api)
-      const text = await res.text()
-      try {
-        const r = JSON.parse(text).response
-        const g = r.jeu
-        const en = (arr: any[] | undefined) => arr?.find((x) => x.langue === 'en')?.text ?? arr?.[0]?.text
-        return json({ ok: true, quota: r.ssuser ?? null, id: g.id, name: g.noms?.find((n: any) => n.region === 'eu')?.text ?? g.noms?.[0]?.text,
-          players: g.joueurs?.text, publisher: g.editeur?.text, developer: g.developpeur?.text, synopsis: en(g.synopsis)?.slice(0, 300),
-          mediaTypes: [...new Set((g.medias ?? []).map((m: any) => m.type))] })
       } catch {
         return json({ ok: false, status: res.status, message: text.slice(0, 200) }, 502)
       }
     }
 
     return env.ASSETS.fetch(request)
+  },
+
+  async scheduled(_event: ScheduledController, env: Env, ctx: ExecutionContext) {
+    ctx.waitUntil((async () => {
+      await seedIfEmpty(env)
+      await fetchBatch(env)
+    })())
   },
 } satisfies ExportedHandler<Env>
