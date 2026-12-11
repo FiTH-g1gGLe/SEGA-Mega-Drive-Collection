@@ -2,7 +2,7 @@ import { useState, type ReactNode } from 'react'
 import { Shuffle } from 'lucide-react'
 
 const B = '#1E64D8', R = '#D92638', W = '#F3F5F9', LB = '#7FA8F5', Y = '#FFC24D'
-const px = "'Press Start 2P', monospace", silk = "'Silkscreen', sans-serif", race = "'Racing Sans One', sans-serif", arch = "'Archivo Black', sans-serif"
+const px = "'Press Start 2P', monospace", race = "'Racing Sans One', sans-serif", arch = "'Archivo Black', sans-serif"
 
 function Stripes({ widths, h = 8, gap = 8, cols = [B, R], skew = -24, right = false }: { widths: number[]; h?: number; gap?: number; cols?: string[]; skew?: number; right?: boolean }) {
   return (
@@ -48,7 +48,7 @@ const VARIANTS: Variant[] = [
     </div> },
   { id: 'pixel', name: '16-bit pixel', box: 'border-2 border-cobalt bg-[#0A0C12] shadow-[inset_0_0_50px_rgba(30,100,216,0.3)]',
     art: <><Scan /><div className="relative flex flex-col items-center gap-3 text-center sm:gap-5">
-      <p style={{ fontFamily: silk, color: Y }} className="text-lg sm:text-2xl">g1gGLe's</p>
+      <p style={{ fontFamily: px, color: Y }} className="text-sm sm:text-xl">g1gGLe's</p>
       <p style={{ fontFamily: px, textShadow: `3px 3px 0 ${R}, 6px 6px 0 ${B}` }} className="text-[24px] sm:text-[48px]">MEGA DRIVE</p>
       <p style={{ fontFamily: px, color: LB }} className="text-[11px] tracking-[0.3em] sm:text-lg">COLLECTION</p>
     </div></> },
@@ -88,7 +88,7 @@ const VARIANTS: Variant[] = [
   { id: 'pixel-console', name: 'Pixel + console', box: 'border-2 border-cobalt bg-[#070910] shadow-[inset_0_0_60px_rgba(30,100,216,0.3)]',
     art: <><Console fade="#070910" dim={0.55} /><Scan />
       <div className="relative flex flex-col gap-3 sm:gap-5">
-        <p style={{ fontFamily: silk, color: Y }} className="text-lg sm:text-2xl">g1gGLe's</p>
+        <p style={{ fontFamily: px, color: Y }} className="text-sm sm:text-xl">g1gGLe's</p>
         <p style={{ fontFamily: px, textShadow: `3px 3px 0 ${R}, 6px 6px 0 ${B}` }} className="text-[24px] sm:text-[48px]">MEGA DRIVE</p>
         <p style={{ fontFamily: px, color: LB }} className="text-[11px] tracking-[0.3em] sm:text-lg">COLLECTION</p>
       </div>
