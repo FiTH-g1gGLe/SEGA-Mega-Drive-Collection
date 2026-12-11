@@ -1,0 +1,17 @@
+@import "tailwindcss";
+
+@theme {
+  --color-bg: #0F1218;
+  --color-surface: #181D27;
+  --color-surface-high: #1F2633;
+  --color-line: #262E3D;
+  --color-ink: #F3F5F9;
+  --color-muted: #98A2B3;
+  --color-cobalt: #1E64D8;
+  --color-crimson: #D92638;
+  --font-display: "Jost", sans-serif;
+  --font-sans: "Instrument Sans", system-ui, sans-serif;
+  --font-mono: "Spline Sans Mono", monospace;
+}
+
+html, body { background: var(--color-bg); color: var(--color-ink); }
