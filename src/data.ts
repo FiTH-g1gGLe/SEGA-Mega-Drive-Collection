@@ -54,7 +54,8 @@ export const gbp = (n: number | null | undefined) =>
 export function coverUrl(g: Pick<Game, 'cover' | 'key' | 'media' | 'pc_img'>) {
   if (g.cover) return `/covers/${g.cover}.webp`
   if (g.media?.includes('box-2D')) return `/api/media/${g.key}/box-2D`
-  return g.pc_img ? g.pc_img.replace('/60.jpg', '/240.jpg') : ''
+  // PriceCharting's photo of the PAL box, then a plain placeholder — never a US/Genesis scan
+  return g.pc_img ? g.pc_img.replace('/60.jpg', '/1600.jpg') : '/covers/_none.svg'
 }
 
 export const pct = (a: number, b: number) => (b ? Math.round((a / b) * 100) : 0)

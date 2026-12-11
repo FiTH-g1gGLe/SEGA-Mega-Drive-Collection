@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 785 1079">
+<rect width="785" height="1079" fill="#1F2633"/>
+<rect width="785" height="130" fill="#0F1218"/>
+<text x="392" y="85" text-anchor="middle" font-family="Arial Black, Arial, sans-serif" font-weight="900" font-size="58" fill="#98A2B3" letter-spacing="6">MEGA DRIVE</text>
+<g transform="translate(392 560) skewX(-24)"><rect x="-120" y="-40" width="240" height="22" fill="#1E64D8"/><rect x="-120" y="0" width="240" height="22" fill="#D92638"/></g>
+<text x="392" y="680" text-anchor="middle" font-family="Arial, sans-serif" font-size="44" fill="#98A2B3">No PAL cover yet</text>
+</svg>

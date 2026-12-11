@@ -19,6 +19,16 @@ const BATCH = 15 // games per run (info only: 1-2 lookups each; images are fetch
 const PREFETCH = ['box-2D', 'box-2D-back', 'support-2D', 'sstitle', 'ss'] as const
 
 /** Download a game's images once and keep them in R2. */
+
+// Only European/PAL scans of boxes, carts and manuals. ScreenScraper falls back to US (Genesis)
+// or "ss"/world scans when it has no PAL one; those are dropped so the site never shows them.
+const PAL_REGIONS = new Set(['eu', 'uk', 'fr', 'de', 'sp', 'it', 'nl', 'se', 'dk', 'fi', 'no', 'pt', 'gr', 'au', 'nz'])
+const PACKAGING = new Set(['box-2D', 'box-2D-back', 'box-3D', 'support-2D', 'manuel'])
+function palMedia(json: string | null | undefined): Record<string, { type: string; region: string; format?: string }> {
+  const all = json ? JSON.parse(json) as Record<string, { type: string; region: string; format?: string }> : {}
+  return Object.fromEntries(Object.entries(all).filter(([t, v]) => !PACKAGING.has(t) || PAL_REGIONS.has(v.region)))
+}
+
 async function storeMedia(env: Env, key: string, ssId: string, media: Record<string, { region: string }>, hasOwnCover: boolean) {
   if (!env.MEDIA) return
   for (const type of PREFETCH) {
@@ -84,7 +94,7 @@ async function listGames(env: Env) {
      WHERE g.hidden = 0 ORDER BY g.title COLLATE NOCASE`,
   ).all()
   return r.results.map((g: any) => {
-    const media = g.media_json ? Object.keys(JSON.parse(g.media_json)) : []
+    const media = Object.keys(palMedia(g.media_json))
     const out = { ...g, media, genre: genre(g.ss_genre, g.lr_genre), players: players(g.ss_players, g.lr_players) }
     delete out.media_json; delete out.ss_genre; delete out.lr_genre; delete out.ss_players; delete out.lr_players
     return out
@@ -185,7 +195,7 @@ export default {
          FROM games g LEFT JOIN game_meta m ON m.game_key = g.key WHERE g.key = ?`,
       ).bind(one[1]).first<any>()
       if (!g) return json({ error: 'not found' }, 404)
-      g.media = g.media_json ? JSON.parse(g.media_json) : {}
+      g.media = palMedia(g.media_json)
       g.genre = genre(g.ss_genre, g.genre)
       g.ss_players = players(g.ss_players, g.players)
       delete g.media_json
@@ -197,6 +207,9 @@ export default {
     if (med) {
       const [, key, type] = med
       const r2key = `${key}/${type}`
+      const m = await env.DB.prepare('SELECT ss_id, media_json FROM game_meta WHERE game_key = ?').bind(key).first<{ ss_id: string; media_json: string }>()
+      const info = palMedia(m?.media_json)[type]
+      if (!m?.ss_id || !info) return new Response('no image', { status: 404 })
       if (env.MEDIA) {
         const obj = await env.MEDIA.get(r2key)
         if (obj) return new Response(obj.body, { headers: { 'content-type': obj.httpMetadata?.contentType ?? 'image/png', 'cache-control': 'public, max-age=31536000, immutable' } })
@@ -204,9 +217,6 @@ export default {
       const cache = (caches as unknown as { default: Cache }).default
       const hit = await cache.match(request)
       if (hit) return hit
-      const m = await env.DB.prepare('SELECT ss_id, media_json FROM game_meta WHERE game_key = ?').bind(key).first<{ ss_id: string; media_json: string }>()
-      const info = m?.media_json ? JSON.parse(m.media_json)[type] : null
-      if (!m?.ss_id || !info) return new Response('no image', { status: 404 })
       const res = await fetch(mediaUrl(env, m.ss_id, type, info.region))
       if (!res.ok || !(res.headers.get('content-type') ?? '').startsWith('image')) return new Response('image unavailable', { status: 502 })
       const buf = await res.arrayBuffer()
