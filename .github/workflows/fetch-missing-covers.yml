@@ -1,0 +1,23 @@
+name: Fetch missing covers
+on:
+  workflow_dispatch:
+  push:
+    paths: ['.github/workflows/fetch-missing-covers.yml', 'scripts/fetch_missing_covers.py']
+permissions:
+  contents: write
+jobs:
+  covers:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: '3.12' }
+      - run: pip install pillow
+      - run: python scripts/fetch_missing_covers.py
+      - name: Commit covers
+        run: |
+          git config user.name "covers-bot"
+          git config user.email "covers-bot@users.noreply.github.com"
+          git add public/covers data/games.json
+          git diff --cached --quiet || git commit -m "Add covers for games that had none (PAL scans / PriceCharting PAL photos)"
+          git push
