@@ -1,5 +1,6 @@
 import gamesData from '../data/games.json'
 import { findGame, mediaUrl, summarise, ssUrl, type SSEnv } from './screenscraper'
+import { genre, players } from './normalise'
 
 interface Env extends SSEnv {
   ASSETS: Fetcher
@@ -74,16 +75,17 @@ async function fetchBatch(env: Env, limit = BATCH) {
 
 async function listGames(env: Env) {
   const r = await env.DB.prepare(
-    `SELECT g.key, g.title, g.year, COALESCE(g.publisher, m.publisher) AS publisher, COALESCE(m.genre, g.genre) AS genre,
-            COALESCE(m.players, g.players) AS players, g.loose, g.cib, g.item_box, g.cover, g.pc_img,
+    `SELECT g.key, g.title, g.year, COALESCE(g.publisher, m.publisher) AS publisher, m.genre AS ss_genre, g.genre AS lr_genre,
+            m.players AS ss_players, g.players AS lr_players, g.loose, g.cib, g.item_box, g.cover, g.pc_img,
             m.ss_id, m.media_json, COALESCE(c.cart,0) AS cart, COALESCE(c.box,0) AS box, COALESCE(c.manual,0) AS manual
      FROM games g LEFT JOIN game_meta m ON m.game_key = g.key LEFT JOIN collection c ON c.game_key = g.key
      WHERE g.hidden = 0 ORDER BY g.title COLLATE NOCASE`,
   ).all()
   return r.results.map((g: any) => {
     const media = g.media_json ? Object.keys(JSON.parse(g.media_json)) : []
-    delete g.media_json
-    return { ...g, media }
+    const out = { ...g, media, genre: genre(g.ss_genre, g.lr_genre), players: players(g.ss_players, g.lr_players) }
+    delete out.media_json; delete out.ss_genre; delete out.lr_genre; delete out.ss_players; delete out.lr_players
+    return out
   })
 }
 
@@ -116,11 +118,13 @@ export default {
     const one = path.match(/^\/api\/games\/([a-z0-9-]+)$/)
     if (one) {
       const g = await env.DB.prepare(
-        `SELECT g.*, m.description, m.release, m.developer AS ss_developer, m.publisher AS ss_publisher, m.players AS ss_players, m.ss_id, m.media_json
+        `SELECT g.*, m.description, m.release, m.developer AS ss_developer, m.publisher AS ss_publisher, m.players AS ss_players, m.genre AS ss_genre, m.ss_id, m.media_json
          FROM games g LEFT JOIN game_meta m ON m.game_key = g.key WHERE g.key = ?`,
       ).bind(one[1]).first<any>()
       if (!g) return json({ error: 'not found' }, 404)
       g.media = g.media_json ? JSON.parse(g.media_json) : {}
+      g.genre = genre(g.ss_genre, g.genre)
+      g.ss_players = players(g.ss_players, g.players)
       delete g.media_json
       return json(g)
     }
