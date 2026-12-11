@@ -99,7 +99,7 @@ export const SS_ALIASES: Record<string, string[]> = {
   'champions-world-class-soccer-endorsed-by-ryan-giggs': ['Champions World Class Soccer'],
   'chakan-the-forever-man': ['Chakan', 'Chakan : The Forever Man'],
   'disney-collection-quackshot-and-castle-of-illusion': ['Disney Collection', 'Castle of Illusion / Quackshot', 'Classic Collection Disney'],
-  'double-hits': ['Double Hits : Micro Machines / Psycho Pinball', 'Double Hits: Micro Machines / Psycho Pinball', 'Double Hits - Micro Machines 'double-hits': ['Double Hits', 'Double Hit'], Psycho Pinball', 'Micro Machines / Psycho Pinball'],
+  'double-hits': ['Double Hits : Micro Machines / Psycho Pinball', 'Double Hits: Micro Machines / Psycho Pinball', 'Double Hits - Micro Machines and Psycho Pinball', 'Micro Machines / Psycho Pinball'],
   'ghouls-n-ghosts': ["Ghouls'n Ghosts", "Ghouls 'n Ghosts", 'Ghouls N Ghosts', 'Dai Makaimura'],
   'james-pond-3-operation-starfish': ['James Pond 3', 'James Pond 3 : Operation Starfi5h', 'Operation Starfish'],
   'lotus-ii-r-e-c-s': ['Lotus II', 'Lotus II : RECS', 'Lotus 2', 'Lotus II R.E.C.S.'],
