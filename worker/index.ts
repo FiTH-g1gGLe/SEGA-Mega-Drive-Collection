@@ -44,6 +44,27 @@ export default {
       }
     }
 
+    // Looks up one game on ScreenScraper (Mega Drive = system 1), with or without the member login.
+    if (url.pathname === '/api/screenscraper/game') {
+      const api = new URL('https://api.screenscraper.fr/api2/jeuInfos.php')
+      const p: Record<string, string> = { devid: env.SS_DEVID!, devpassword: env.SS_DEVPASSWORD!, softname: 'MDPALArchive', output: 'json',
+        systemeid: '1', romtype: 'rom', romnom: (url.searchParams.get('name') || 'Streets of Rage 2') + ' (Europe).md' }
+      if (url.searchParams.get('member') === '1') { p.ssid = env.SS_USER!; p.sspassword = env.SS_PASSWORD! }
+      api.search = new URLSearchParams(p).toString()
+      const res = await fetch(api)
+      const text = await res.text()
+      try {
+        const r = JSON.parse(text).response
+        const g = r.jeu
+        const en = (arr: any[] | undefined) => arr?.find((x) => x.langue === 'en')?.text ?? arr?.[0]?.text
+        return json({ ok: true, quota: r.ssuser ?? null, id: g.id, name: g.noms?.find((n: any) => n.region === 'eu')?.text ?? g.noms?.[0]?.text,
+          players: g.joueurs?.text, publisher: g.editeur?.text, developer: g.developpeur?.text, synopsis: en(g.synopsis)?.slice(0, 300),
+          mediaTypes: [...new Set((g.medias ?? []).map((m: any) => m.type))] })
+      } catch {
+        return json({ ok: false, status: res.status, message: text.slice(0, 200) }, 502)
+      }
+    }
+
     return env.ASSETS.fetch(request)
   },
 } satisfies ExportedHandler<Env>
