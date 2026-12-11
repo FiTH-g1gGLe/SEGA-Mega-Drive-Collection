@@ -54,7 +54,7 @@ function Breakdown({ title, games, field }: { title: string; games: Game[]; fiel
   )
 }
 
-export default function Completion({ games, stats, onOpen }: { games: Game[]; stats: Stats; onOpen: (k: string) => void }) {
+export default function Completion({ games, stats, onOpen, admin }: { games: Game[]; stats: Stats; onOpen: (k: string) => void; admin: boolean }) {
   const own = games.filter(owned)
   const noMan = games.filter((g) => g.cart && g.box && !g.manual)
   const loose = games.filter((g) => status(g).code === 'loose')
@@ -72,6 +72,7 @@ export default function Completion({ games, stats, onOpen }: { games: Game[]; st
           <h1 className="font-display text-[30px] leading-tight sm:text-[34px]">PAL set completion</h1>
           <p className="mt-1.5 text-muted">How close you are to every PAL Mega Drive release, and what to hunt for next.</p>
         </div>
+        {admin && <a href="/api/admin/backup" className="inline-flex min-h-11 items-center rounded-lg border border-line bg-surface px-4 text-sm text-ink no-underline hover:bg-surface-high">Download backup</a>}
       </div>
       <div className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
         {kpi('Owned', `${stats.owned} / ${stats.total}`, `${pct(stats.owned, stats.total)}% of the PAL set`)}

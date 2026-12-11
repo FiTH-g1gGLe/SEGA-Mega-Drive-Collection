@@ -1,9 +1,9 @@
 import type { Page } from './App'
 import { gbp, pct } from './data'
 
-type Props = { page: Page; go: (p: Page) => void; stats: { total: number; owned: number; cib: number; value: number } }
+type Props = { page: Page; go: (p: Page) => void; stats: { total: number; owned: number; cib: number; value: number }; admin: boolean; onSignIn: () => void; onSignOut: () => void }
 
-export default function Header({ page, go, stats }: Props) {
+export default function Header({ page, go, stats, admin, onSignIn, onSignOut }: Props) {
   const tab = (p: Page, label: string) => (
     <a href={p === 'completion' ? '/completion' : '/'} onClick={(e) => { e.preventDefault(); go(p) }}
       aria-current={page === p ? 'page' : undefined}
@@ -25,6 +25,9 @@ export default function Header({ page, go, stats }: Props) {
             {stats.owned} / {stats.total} · {pct(stats.cib, stats.owned)}% CIB
           </span>
           <span className="hidden rounded-full border border-line bg-bg px-3.5 py-2 font-mono text-[13px] text-[#C4C6CF] sm:inline">{gbp(stats.value)}</span>
+          {admin
+            ? <button onClick={onSignOut} className="min-h-11 rounded-lg border border-cobalt bg-[#002D6F] px-4 text-sm font-semibold">Signed in ✓ <span className="font-normal text-muted">· sign out</span></button>
+            : <button onClick={onSignIn} className="min-h-11 rounded-lg bg-cobalt px-4 text-sm font-semibold text-white">Sign in</button>}
         </div>
       </div>
     </header>

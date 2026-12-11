@@ -3,7 +3,7 @@ import { type Game, type GameDetail, USD_TO_GBP, coverUrl, gbp, owned, status, v
 
 const IMAGES: [string, string][] = [['box-2D-back', 'Back of box'], ['support-2D', 'Cartridge'], ['sstitle', 'Title screen'], ['ss', 'In game']]
 
-export default function GamePanel({ game, onClose }: { game: Game; onClose: () => void }) {
+export default function GamePanel({ game, onClose, admin, onToggle, onRemove }: { game: Game; onClose: () => void; admin: boolean; onToggle: (k: string, f: 'cart' | 'box' | 'manual') => void; onRemove: (k: string) => void }) {
   const [d, setD] = useState<GameDetail | null>(null)
   const [big, setBig] = useState<string | null>(null)
   useEffect(() => {
@@ -60,11 +60,11 @@ export default function GamePanel({ game, onClose }: { game: Game; onClose: () =
           <div className="grid grid-cols-3 gap-2">
             {(['cart', 'box', 'manual'] as const).map((k) => (
               <label key={k} className="flex min-h-11 items-center gap-2.5 rounded-lg border border-line bg-bg px-3 text-sm">
-                <input type="checkbox" checked={!!game[k]} disabled readOnly className="h-[18px] w-[18px] accent-cobalt" />
+                <input type="checkbox" checked={!!game[k]} disabled={!admin} onChange={() => onToggle(game.key, k)} className="h-[18px] w-[18px] accent-cobalt" />
                 {k === 'cart' ? 'Cartridge' : k === 'box' ? 'Box' : 'Manual'}
               </label>))}
           </div>
-          <p className="mt-2 text-xs text-muted">Only the owner can change these.</p>
+          {!admin && <p className="mt-2 text-xs text-muted">Only the owner can change these.</p>}
         </div>
 
         {d?.description && <div><p className="mb-1.5 text-[13px] text-muted">About</p><p className="whitespace-pre-line leading-relaxed text-[#C4C6CF]">{d.description}</p></div>}
@@ -93,6 +93,7 @@ export default function GamePanel({ game, onClose }: { game: Game; onClose: () =
             </div>
           </div>
         )}
+        {admin && <button onClick={() => onRemove(game.key)} className="self-start text-sm text-[#FFB4B0] underline">Remove this game from the list</button>}
       </div>
 
       {big && (

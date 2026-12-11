@@ -14,7 +14,7 @@ type Sort = 'title' | 'year' | 'value'
 
 const select = 'min-h-11 rounded-[10px] border border-line bg-bg px-3 text-sm text-ink'
 
-export default function Collection({ games, openKey, onOpen }: { games: Game[]; openKey: string | null; onOpen: (k: string) => void }) {
+export default function Collection({ games, openKey, onOpen, admin, onAdd }: { games: Game[]; openKey: string | null; onOpen: (k: string) => void; admin: boolean; onAdd: () => void }) {
   const [filter, setFilter] = useState<Filter>('all')
   const [q, setQ] = useState('')
   const [genre, setGenre] = useState('')
@@ -60,6 +60,7 @@ export default function Collection({ games, openKey, onOpen }: { games: Game[]; 
                 className={`min-h-[38px] rounded-[7px] px-3.5 text-[13px] font-medium ${view === v ? 'bg-cobalt text-white' : 'text-ink'}`}>
                 {v === 'grid' ? 'Cover grid' : 'Compact list'}</button>))}
           </div>
+          {admin && <button onClick={onAdd} className="min-h-11 rounded-[10px] border border-line px-4 text-sm font-semibold hover:bg-surface-high">+ Add game</button>}
         </div>
         <div className="mt-3.5 flex flex-nowrap items-center gap-2 overflow-x-auto border-t border-line pt-3.5 sm:flex-wrap">
           {FILTERS.map(([id, label, fn]) => (
