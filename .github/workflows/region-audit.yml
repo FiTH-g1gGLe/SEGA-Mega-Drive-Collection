@@ -1,0 +1,15 @@
+name: Region audit
+on:
+  workflow_dispatch:
+  push:
+    paths: ['.github/workflows/region-audit.yml', 'scripts/region_audit.py']
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: '3.12' }
+      - run: python scripts/region_audit.py
+      - uses: actions/upload-artifact@v4
+        with: { name: region-audit, path: region_audit.json }
