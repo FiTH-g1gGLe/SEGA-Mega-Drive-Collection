@@ -24,8 +24,9 @@ const PREFETCH = ['box-2D', 'box-2D-back', 'support-2D', 'sstitle', 'ss'] as con
 // or "ss"/world scans when it has no PAL one; those are dropped so the site never shows them.
 const PAL_REGIONS = new Set(['eu', 'uk', 'fr', 'de', 'sp', 'it', 'nl', 'se', 'dk', 'fi', 'no', 'pt', 'gr', 'au', 'nz'])
 const PACKAGING = new Set(['box-2D', 'box-2D-back', 'box-3D', 'support-2D', 'manuel'])
-function palMedia(json: string | null | undefined): Record<string, { type: string; region: string; format?: string }> {
-  const all = json ? JSON.parse(json) as Record<string, { type: string; region: string; format?: string }> : {}
+type MediaInfo = { type: string; region: string; format?: string; url?: string }
+function palMedia(json: string | null | undefined): Record<string, MediaInfo> {
+  const all = json ? JSON.parse(json) as Record<string, MediaInfo> : {}
   return Object.fromEntries(Object.entries(all).filter(([t, v]) => !PACKAGING.has(t) || PAL_REGIONS.has(v.region)))
 }
 
@@ -211,7 +212,8 @@ export default {
       const r2key = `${key}/${type}`
       const m = await env.DB.prepare('SELECT ss_id, media_json FROM game_meta WHERE game_key = ?').bind(key).first<{ ss_id: string; media_json: string }>()
       const info = palMedia(m?.media_json)[type]
-      if (!m?.ss_id || !info) return new Response('no image', { status: 404 })
+      // A picture comes from ScreenScraper, or from a scan URL set by hand for games ScreenScraper doesn't have.
+      if (!info || (!m?.ss_id && !info.url)) return new Response('no image', { status: 404 })
       if (env.MEDIA) {
         const obj = await env.MEDIA.get(r2key)
         if (obj) return new Response(obj.body, { headers: { 'content-type': obj.httpMetadata?.contentType ?? 'image/png', 'cache-control': 'public, max-age=31536000, immutable' } })
@@ -219,7 +221,7 @@ export default {
       const cache = (caches as unknown as { default: Cache }).default
       const hit = await cache.match(request)
       if (hit) return hit
-      const res = await fetch(mediaUrl(env, m.ss_id, type, info.region))
+      const res = await fetch(info.url ?? mediaUrl(env, m!.ss_id, type, info.region), { headers: { 'user-agent': 'MDPALArchive/1.0' } })
       if (!res.ok || !(res.headers.get('content-type') ?? '').startsWith('image')) return new Response('image unavailable', { status: 502 })
       const buf = await res.arrayBuffer()
       const ct = res.headers.get('content-type') ?? 'image/png'
