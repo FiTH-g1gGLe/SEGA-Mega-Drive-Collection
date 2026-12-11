@@ -9,7 +9,6 @@
     "run_worker_first": ["/api/*"]
   },
   "observability": { "enabled": true },
-  "triggers": { "crons": ["* * * * *"] },
   "r2_buckets": [{ "binding": "MEDIA", "bucket_name": "md-pal-archive-media" }],
   "d1_databases": [
     {

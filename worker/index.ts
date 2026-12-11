@@ -100,6 +100,15 @@ export default {
       return json({ ok: true, r2: !!env.MEDIA, ...n })
     }
 
+    // Runs one small batch of the ScreenScraper fetch (only touches games not fetched yet, so it's safe to call repeatedly).
+    if (path === '/api/jobs/fetch') {
+      await seedIfEmpty(env)
+      const r = await fetchBatch(env)
+      const left = await env.DB.prepare(`SELECT COUNT(*) AS n FROM games g LEFT JOIN game_meta m ON m.game_key = g.key
+        WHERE m.game_key IS NULL OR (m.status = 'error' AND m.tries < 3)`).first<{ n: number }>()
+      return json({ ...r, remaining: left?.n ?? 0 }, 200, { 'cache-control': 'no-store' })
+    }
+
     if (path === '/api/games') {
       await seedIfEmpty(env)
       return json(await listGames(env), 200, { 'cache-control': 'no-store' })
