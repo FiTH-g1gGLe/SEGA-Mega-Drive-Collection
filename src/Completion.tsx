@@ -62,7 +62,7 @@ export default function Completion({ games, stats, onOpen, admin }: { games: Gam
   const kpi = (label: string, val: string, sub: string, color = 'var(--color-ink)') => (
     <div className="rounded-[14px] border border-line bg-surface p-5">
       <p className="mb-2 text-xs uppercase tracking-wider text-muted">{label}</p>
-      <p className="font-mono text-[30px] font-medium" style={{ color }}>{val}</p>
+      <p className="whitespace-nowrap font-mono text-[22px] font-medium sm:text-[30px]" style={{ color }}>{val}</p>
       <p className="mt-1.5 font-mono text-xs text-muted">{sub}</p>
     </div>)
   return (
