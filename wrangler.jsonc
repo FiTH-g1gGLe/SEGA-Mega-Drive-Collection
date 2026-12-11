@@ -8,6 +8,14 @@
     "not_found_handling": "single-page-application",
     "run_worker_first": ["/api/*"]
   },
-  "observability": { "enabled": true }
-  // D1 database and secrets (SS_DEVID, SS_DEVPASSWORD, SS_USER, SS_PASSWORD) are added in the next step
+  "observability": { "enabled": true },
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "md-pal-archive",
+      "database_id": "38a728e6-e4fa-4560-9f40-7102e8b501a3",
+      "migrations_dir": "migrations"
+    }
+  ]
+  // Secrets (set in Cloudflare, never in this repo): SS_DEVID, SS_DEVPASSWORD, SS_USER, SS_PASSWORD
 }

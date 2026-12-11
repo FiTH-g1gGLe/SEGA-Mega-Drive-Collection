@@ -1,5 +1,6 @@
 interface Env {
   ASSETS: Fetcher
+  DB: D1Database
   SS_DEVID?: string
   SS_DEVPASSWORD?: string
   SS_USER?: string
@@ -13,7 +14,10 @@ export default {
   async fetch(request: Request, env: Env): Promise<Response> {
     const url = new URL(request.url)
 
-    if (url.pathname === '/api/health') return json({ ok: true })
+    if (url.pathname === '/api/health') {
+      const row = await env.DB.prepare('SELECT COUNT(*) AS n FROM collection').first<{ n: number }>()
+      return json({ ok: true, owned: row?.n ?? 0 })
+    }
 
     // Checks the ScreenScraper secrets work, without ever returning them.
     if (url.pathname === '/api/screenscraper/check') {
