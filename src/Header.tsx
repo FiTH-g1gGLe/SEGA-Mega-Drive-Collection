@@ -16,8 +16,9 @@ export default function Header({ page, go, stats, admin, onSignIn, onSignOut }: 
     <header className="sticky top-0 z-20 border-b border-line bg-[#141923]/95 backdrop-blur">
       <div className="mx-auto flex max-w-[1600px] flex-wrap items-center gap-x-6 gap-y-2 px-4 py-3 sm:px-6">
         <a href="/" onClick={(e) => { e.preventDefault(); go('collection') }} className="flex items-center gap-2.5 text-ink no-underline">
-          <span aria-hidden className="flex gap-[3px]"><span className="h-[22px] w-[7px] rounded-sm bg-cobalt" /><span className="h-[22px] w-[7px] rounded-sm bg-crimson" /></span>
-          <span className="font-display text-[17px] font-bold tracking-wide sm:text-[19px]">g1gGLe's <span className="text-[#7FA8F5]">Mega Drive</span> Collection</span>
+          <img src="/icon.svg" alt="" aria-hidden className="h-9 w-9 sm:h-10 sm:w-10" />
+          <span className="flex flex-col leading-[1.05]"><span className="font-mono text-[11px] text-muted sm:text-xs">g1gGLe's</span>
+            <span className="font-display text-[18px] font-extrabold tracking-tight sm:text-[21px]">Mega Drive Collection</span></span>
         </a>
         <nav aria-label="Main" className="flex gap-1">{tab('collection', 'Collection', Library)}{tab('completion', 'Completion', Trophy)}</nav>
         <div className="ml-auto flex flex-wrap items-center gap-2">

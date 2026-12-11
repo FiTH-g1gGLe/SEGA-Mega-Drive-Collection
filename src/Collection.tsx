@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from 'react'
 import { BookOpen, CircleDashed, Disc3, Gamepad2, LayoutGrid, Library, List, Package, Plus, Search, SlidersHorizontal, Sparkles, Trophy } from 'lucide-react'
+import Banner from './Banner'
 import { type Game, coverUrl, gbp, owned, pct, status, value } from './data'
 
 type Filter = 'all' | 'owned' | 'cib' | 'noman' | 'nobox' | 'missing'
@@ -52,26 +53,20 @@ export default function Collection({ games, onOpen, admin, onAdd, onList, stats 
   ]
   return (
     <>
-      <section aria-label="Collection summary" className="mb-5 overflow-hidden rounded-[18px] border border-line bg-[linear-gradient(120deg,#141C2E_0%,#181D27_55%,#22161B_100%)] p-5 sm:p-7">
-        <div className="flex flex-wrap items-end justify-between gap-4">
-          <div>
-            <p className="flex items-center gap-2 text-sm text-muted"><Disc3 size={16} className="text-crimson" /> PAL Sega Mega Drive · {stats.total} games</p>
-            <h1 className="mt-1 font-display text-3xl leading-tight sm:text-[40px]">g1gGLe's Mega Drive Collection</h1>
-          </div>
-          <div className="w-full max-w-md">
-            <div className="mb-1.5 flex justify-between font-mono text-xs text-muted"><span>{stats.owned} / {stats.total} owned</span><span>{pct(stats.owned, stats.total)}%</span></div>
-            <div className="h-3 overflow-hidden rounded-full bg-bg"><div className="h-full rounded-full bg-gradient-to-r from-cobalt to-crimson" style={{ width: `${Math.max(pct(stats.owned, stats.total), stats.owned ? 1 : 0)}%` }} /></div>
+      <Banner>
+        <div className="p-4 sm:p-6">
+          <div className="mb-1.5 flex justify-between font-mono text-xs text-muted"><span className="flex items-center gap-1.5"><Disc3 size={14} className="text-crimson" /> {stats.owned} / {stats.total} PAL games owned</span><span>{pct(stats.owned, stats.total)}%</span></div>
+          <div className="h-3 overflow-hidden rounded-full bg-bg"><div className="h-full rounded-full bg-gradient-to-r from-cobalt to-crimson" style={{ width: `${Math.max(pct(stats.owned, stats.total), stats.owned ? 1 : 0)}%` }} /></div>
+          <div className="mt-4 grid grid-cols-3 gap-2.5 sm:gap-4">
+            {hero.map(({ Icon, label, value: v, sub, color }) => (
+              <div key={label} className="flex items-center gap-3 rounded-xl border border-line bg-bg/60 p-3 sm:p-4">
+                <span className="hidden h-11 w-11 shrink-0 items-center justify-center rounded-lg bg-surface-high sm:flex"><Icon size={20} style={{ color }} /></span>
+                <div className="min-w-0"><p className="truncate text-[11px] uppercase tracking-wider text-muted">{label}</p>
+                  <p className="font-mono text-lg font-medium sm:text-2xl" style={{ color }}>{v}</p><p className="hidden truncate text-xs text-muted sm:block">{sub}</p></div>
+              </div>))}
           </div>
         </div>
-        <div className="mt-5 grid grid-cols-3 gap-2.5 sm:gap-4">
-          {hero.map(({ Icon, label, value: v, sub, color }) => (
-            <div key={label} className="flex items-center gap-3 rounded-xl border border-line bg-bg/60 p-3 sm:p-4">
-              <span className="hidden h-11 w-11 shrink-0 items-center justify-center rounded-lg bg-surface-high sm:flex"><Icon size={20} style={{ color }} /></span>
-              <div className="min-w-0"><p className="truncate text-[11px] uppercase tracking-wider text-muted">{label}</p>
-                <p className="font-mono text-lg font-medium sm:text-2xl" style={{ color }}>{v}</p><p className="hidden truncate text-xs text-muted sm:block">{sub}</p></div>
-            </div>))}
-        </div>
-      </section>
+      </Banner>
 
       <section aria-label="Search and filters" className="rounded-[14px] border border-line bg-surface p-3 sm:p-4">
         <div className="flex flex-wrap items-center gap-2.5">
