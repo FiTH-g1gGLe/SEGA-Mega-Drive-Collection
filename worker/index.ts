@@ -12,7 +12,24 @@ type SeedGame = (typeof gamesData)[number]
 const json = (data: unknown, status = 200, extra: Record<string, string> = {}) =>
   new Response(JSON.stringify(data), { status, headers: { 'content-type': 'application/json', ...extra } })
 
-const BATCH = 8 // games per scheduled run (keeps well under the per-run request limit)
+const BATCH = 5 // games per scheduled run (each game = 1-2 lookups + up to 5 images; keeps under the 50-request limit)
+const PREFETCH = ['box-2D', 'box-2D-back', 'support-2D', 'sstitle', 'ss'] as const
+
+/** Download a game's images once and keep them in R2. */
+async function storeMedia(env: Env, key: string, ssId: string, media: Record<string, { region: string }>, hasOwnCover: boolean) {
+  if (!env.MEDIA) return
+  for (const type of PREFETCH) {
+    if (type === 'box-2D' && hasOwnCover) continue
+    const info = media[type]
+    if (!info) continue
+    const r2key = `${key}/${type}`
+    if (await env.MEDIA.head(r2key)) continue
+    const res = await fetch(mediaUrl(env, ssId, type, info.region))
+    const ct = res.headers.get('content-type') ?? ''
+    if (!res.ok || !ct.startsWith('image')) continue
+    await env.MEDIA.put(r2key, await res.arrayBuffer(), { httpMetadata: { contentType: ct } })
+  }
+}
 
 async function seedIfEmpty(env: Env) {
   const row = await env.DB.prepare('SELECT COUNT(*) AS n FROM games').first<{ n: number }>()
@@ -27,9 +44,9 @@ async function seedIfEmpty(env: Env) {
 /** Fetch ScreenScraper info for the next few games that don't have it yet. */
 async function fetchBatch(env: Env, limit = BATCH) {
   const todo = await env.DB.prepare(
-    `SELECT g.key, g.title, g.nointro FROM games g LEFT JOIN game_meta m ON m.game_key = g.key
+    `SELECT g.key, g.title, g.nointro, g.cover FROM games g LEFT JOIN game_meta m ON m.game_key = g.key
      WHERE m.game_key IS NULL OR (m.status = 'error' AND m.tries < 3) ORDER BY g.title LIMIT ?`,
-  ).bind(limit).all<{ key: string; title: string; nointro: string | null }>()
+  ).bind(limit).all<{ key: string; title: string; nointro: string | null; cover: string | null }>()
   const done: string[] = []
   for (const g of todo.results) {
     const { game, error } = await findGame(env, g.title, g.nointro)
@@ -42,6 +59,7 @@ async function fetchBatch(env: Env, limit = BATCH) {
            publisher=excluded.publisher, developer=excluded.developer, release=excluded.release, genre=excluded.genre,
            media_json=excluded.media_json, status='ok', tries=game_meta.tries+1, fetched_at=datetime('now')`,
       ).bind(g.key, s.ss_id, s.description, s.players, s.publisher, s.developer, s.release, s.genre, s.media_json).run()
+      await storeMedia(env, g.key, s.ss_id, JSON.parse(s.media_json), !!g.cover)
       done.push(g.key)
     } else {
       const status = error ? 'error' : 'notfound'
