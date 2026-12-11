@@ -7,4 +7,4 @@ Personal PAL Sega Mega Drive collection tracker — every PAL release, real cove
 ## Data
 - `data/games.json` — 555 games. Prices scraped once from PriceCharting (USD; converted to £ at build time), cover file matched to the owner's scans.
 
-Status: in progress.
+Status: in progress — deployed on Cloudflare Workers.
