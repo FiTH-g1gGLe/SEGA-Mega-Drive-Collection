@@ -739,7 +739,7 @@
  },
  {
   "key": "battle-frenzy",
-  "title": "Battle Frenzy",
+  "title": "Bloodshot",
   "pc_id": "353011",
   "pc_slug": "battle-frenzy",
   "loose": 8.45,
@@ -751,7 +751,7 @@
   "players": "1",
   "publisher": null,
   "developer": null,
-  "cover": "battle-frenzy",
+  "cover": null,
   "pc_img": "https://storage.googleapis.com/images.pricecharting.com/91325d7bb80d995722e829b751b164f6a28244de74b471b9fdd3cd8c049dabab/60.jpg",
   "nointro": null
  },
@@ -1851,7 +1851,8 @@
   "developer": "Funcom",
   "cover": "daze-before-christmas",
   "pc_img": "https://storage.googleapis.com/images.pricecharting.com/AMIfv95aMkHWk8Qv-o0iYvoyW-kFvjbu4jrXBTQGsWhTTHN04MAKYhhkTUyJAYvzEKxQy1Z971wSz97hhkg-ab3euCZtnKTjI5iYYL2X6TRLpu7Hbq7F3i0NTN2tEu2yDPobxPi3zvfqtnGK7RfcGpTYF0c6iKrvzA/60.jpg",
-  "nointro": "Daze Before Christmas (Australia)"
+  "nointro": "Daze Before Christmas (Australia)",
+  "hidden": 1
  },
  {
   "key": "the-death-and-return-of-superman",
@@ -1977,7 +1978,8 @@
   "developer": "Time Warner Interactive",
   "cover": "dick-vitales-awesome-baby-college-hoops",
   "pc_img": "https://storage.googleapis.com/images.pricecharting.com/7641c385cbce9bec2fb345adb363eb4c0839b697ce5f223ac61ef0e5fec9ac38/60.jpg",
-  "nointro": "Dick Vitale's 'Awesome, Baby!' College Hoops (USA)"
+  "nointro": "Dick Vitale's 'Awesome, Baby!' College Hoops (USA)",
+  "hidden": 1
  },
  {
   "key": "dino-dinis-soccer",
@@ -2121,7 +2123,8 @@
   "developer": null,
   "cover": "double-dragon-ii",
   "pc_img": "https://storage.googleapis.com/images.pricecharting.com/f9888b599e3e8588736757a437fae2f8c9a2f92fa06c149ab727e80b38b0fd32/60.jpg",
-  "nointro": "Double Dragon II - The Revenge (Japan) (En)"
+  "nointro": "Double Dragon II - The Revenge (Japan) (En)",
+  "hidden": 1
  },
  {
   "key": "double-hits",
@@ -2175,7 +2178,8 @@
   "developer": null,
   "cover": "dragonballzlappeludestinfrancetranslateden",
   "pc_img": "https://storage.googleapis.com/images.pricecharting.com/AMIfv97PvlxIwT0xJAGsqMUPxpaVXgTLRj8IZkMpU-h6COKeHJKMyfz9ISkWemq6GlQzC9TAqi61wWLqcoan7e3F_Fah39nuFAkR1FqOaUujpa-f2wwupb4Yn4mUMKjg6c9IeLi8TRm_H1g6fT7UKUBoVHmxK6x3HA/60.jpg",
-  "nointro": "Dragon Ball Z - Buyuu Retsuden (Japan)"
+  "nointro": "Dragon Ball Z - Buyuu Retsuden (Japan)",
+  "hidden": 1
  },
  {
   "key": "dragons-fury",
@@ -2265,7 +2269,8 @@
   "developer": "Tec Toy",
   "cover": "duke-nukem-3d",
   "pc_img": "https://storage.googleapis.com/images.pricecharting.com/qmvrlboanavdqxvv/60.jpg",
-  "nointro": "Duke Nukem 3D (USA) (Aftermarket) (Unl)"
+  "nointro": "Duke Nukem 3D (USA) (Aftermarket) (Unl)",
+  "hidden": 1
  },
  {
   "key": "dune-ii-the-battle-for-arrakis",
@@ -2409,7 +2414,8 @@
   "developer": "Novotrade",
   "cover": "ecco-jr",
   "pc_img": "https://storage.googleapis.com/images.pricecharting.com/AMIfv958LKnL8X3BID5f7kC-A0EkvhDtluymKGbgizLGoPO7GvL1ANpx2EmaArgNxXPTdKXOcPsLD9KEb-ZeAKSwaACt57FdC_11SeNCXGKe0-eR7iWxa4JHYmNLAF7UuqK2Zkl3rEkUtNYL5xnlCtudrJ7pDEIWXw/60.jpg",
-  "nointro": "Ecco Jr. (USA, Australia)"
+  "nointro": "Ecco Jr. (USA, Australia)",
+  "hidden": 1
  },
  {
   "key": "ecco-the-dolphin",
@@ -2733,7 +2739,8 @@
   "developer": "SNK",
   "cover": "fatal-fury-2",
   "pc_img": "https://storage.googleapis.com/images.pricecharting.com/9ec02a94e94a046df876da6f5ec75013675368f635506e85d56fd4c4d0899a70/60.jpg",
-  "nointro": "Fatal Fury 2 (USA, Korea) (En)"
+  "nointro": "Fatal Fury 2 (USA, Korea) (En)",
+  "hidden": 1
  },
  {
   "key": "fatal-labyrinth",
@@ -4299,7 +4306,8 @@
   "developer": "High Score Productions",
   "cover": "la-russa-baseball-95",
   "pc_img": "https://storage.googleapis.com/images.pricecharting.com/f6a66313359522e7072caec52b69fc00f95f15d608ce2e33b0c2ceb2612f8f8f/60.jpg",
-  "nointro": "La Russa Baseball 95 (USA, Australia)"
+  "nointro": "La Russa Baseball 95 (USA, Australia)",
+  "hidden": 1
  },
  {
   "key": "lakers-vs-celtics-and-the-nba-playoffs",
@@ -4353,7 +4361,8 @@
   "developer": "Bits Studios",
   "cover": "lastactionhero",
   "pc_img": null,
-  "nointro": "Last Action Hero (USA)"
+  "nointro": "Last Action Hero (USA)",
+  "hidden": 1
  },
  {
   "key": "last-battle",
@@ -4447,7 +4456,7 @@
  },
  {
   "key": "les-schtroumpfs",
-  "title": "Les Schtroumpfs",
+  "title": "The Smurfs",
   "pc_id": "7219718",
   "pc_slug": "les-schtroumpfs",
   "loose": 10.95,
@@ -5847,7 +5856,8 @@
   "developer": "Funcom",
   "cover": "nightmare-circus",
   "pc_img": "https://storage.googleapis.com/images.pricecharting.com/3c6b006914b9f99dba46d67b7e9e66fd490c20bbb03d0c002fc07b8e4b3abfc3/60.jpg",
-  "nointro": "Nightmare Circus (Brazil) (En)"
+  "nointro": "Nightmare Circus (Brazil) (En)",
+  "hidden": 1
  },
  {
   "key": "normys-beach-babe-o-rama",
@@ -8889,7 +8899,8 @@
   "developer": "Beyond Software",
   "cover": "tony-la-russa-baseball",
   "pc_img": "https://storage.googleapis.com/images.pricecharting.com/1ff386024343c56dea7da8ecfb16b1d004169ffaa9f1582447ea114f661c3746/60.jpg",
-  "nointro": "Tony La Russa Baseball (USA, Australia)"
+  "nointro": "Tony La Russa Baseball (USA, Australia)",
+  "hidden": 1
  },
  {
   "key": "total-football",
@@ -9771,7 +9782,8 @@
   "developer": "Treasure",
   "cover": "yu-yu-hakusho-sunset-fighters",
   "pc_img": "https://storage.googleapis.com/images.pricecharting.com/c045856d54f3c2e0d90b1d37d1690f7aab3e4c4e936d1b618e178f6fcdaba1f7/60.jpg",
-  "nointro": "YuYu Hakusho: Sunset Fighters (Brazil)"
+  "nointro": "YuYu Hakusho: Sunset Fighters (Brazil)",
+  "hidden": 1
  },
  {
   "key": "zany-golf",

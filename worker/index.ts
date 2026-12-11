@@ -48,7 +48,7 @@ async function storeMedia(env: Env, key: string, ssId: string, media: Record<str
 async function seedIfEmpty(env: Env) {
   const row = await env.DB.prepare('SELECT COUNT(*) AS n FROM games').first<{ n: number }>()
   if ((row?.n ?? 0) > 0) return 0
-  const cols = ['key', 'title', 'pc_id', 'pc_slug', 'loose', 'cib', 'new', 'item_box', 'genre', 'year', 'players', 'publisher', 'developer', 'cover', 'pc_img', 'nointro'] as const
+  const cols = ['key', 'title', 'pc_id', 'pc_slug', 'loose', 'cib', 'new', 'item_box', 'genre', 'year', 'players', 'publisher', 'developer', 'cover', 'pc_img', 'nointro', 'hidden'] as const
   const stmt = env.DB.prepare(`INSERT OR IGNORE INTO games (${cols.join(',')}) VALUES (${cols.map(() => '?').join(',')})`)
   const rows = (gamesData as SeedGame[]).map((g) => stmt.bind(...cols.map((c) => (g as any)[c] ?? null)))
   for (let i = 0; i < rows.length; i += 100) await env.DB.batch(rows.slice(i, i + 100))

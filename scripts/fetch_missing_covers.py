@@ -6,7 +6,7 @@ from PIL import Image
 
 SITE = 'https://md-pal-archive.dj-giggle.workers.dev'
 # ScreenScraper matched these to a related game (Bloodshot, NHL 95/96, Brian Lara 96), so use the PAL box photo.
-PHOTO_ONLY = {'battle-frenzy', 'elitserien-95', 'elitserien-96', 'shane-warne-cricket'}
+PHOTO_ONLY = {'elitserien-95', 'elitserien-96', 'shane-warne-cricket'}
 # No PAL picture exists anywhere; the site shows its placeholder instead.
 SKIP = {'miracle-piano-teaching-system'}
 UA = {'user-agent': 'MDPALArchive-covers/1.0'}
@@ -15,11 +15,17 @@ def get(url):
     with urllib.request.urlopen(urllib.request.Request(url, headers=UA), timeout=60) as r:
         return r.read()
 
-live = {g['key']: g for g in json.loads(get(SITE + '/api/games'))}
+import time
+# Opening the game list makes the site look up games still missing ScreenScraper info; give it time.
+for _ in range(6):
+    live = {g['key']: g for g in json.loads(get(SITE + '/api/games'))}
+    missing = [g['key'] for g in json.load(open('data/games.json')) if not g.get('cover') and not g.get('hidden') and 'box-2D' not in (live.get(g['key'], {}).get('media') or [])]
+    if not missing: break
+    print('waiting for info on', missing); time.sleep(20)
 data = json.load(open('data/games.json'))
 done, failed = [], []
 for g in data:
-    if g.get('cover') or g['key'] in SKIP:
+    if g.get('cover') or g.get('hidden') or g['key'] in SKIP:
         continue
     lg = live.get(g['key'], {})
     urls = []
