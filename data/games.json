@@ -753,7 +753,8 @@
   "developer": null,
   "cover": "battle-frenzy",
   "pc_img": "https://storage.googleapis.com/images.pricecharting.com/91325d7bb80d995722e829b751b164f6a28244de74b471b9fdd3cd8c049dabab/60.jpg",
-  "nointro": null
+  "nointro": null,
+  "hidden": 1
  },
  {
   "key": "battle-squadron",
@@ -4470,7 +4471,8 @@
   "developer": null,
   "cover": "les-schtroumpfs",
   "pc_img": "https://storage.googleapis.com/images.pricecharting.com/ma4pou3ojbrkhtf5/60.jpg",
-  "nointro": null
+  "nointro": null,
+  "hidden": 1
  },
  {
   "key": "lethal-enforcers",
