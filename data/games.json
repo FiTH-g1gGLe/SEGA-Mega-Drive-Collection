@@ -751,7 +751,7 @@
   "players": "1",
   "publisher": null,
   "developer": null,
-  "cover": null,
+  "cover": "battle-frenzy",
   "pc_img": "https://storage.googleapis.com/images.pricecharting.com/91325d7bb80d995722e829b751b164f6a28244de74b471b9fdd3cd8c049dabab/60.jpg",
   "nointro": null
  },
@@ -2461,7 +2461,7 @@
   "players": "4",
   "publisher": "Electronic Arts",
   "developer": "High Score Productions",
-  "cover": null,
+  "cover": "elitserien-95",
   "pc_img": "https://storage.googleapis.com/images.pricecharting.com/4869175bbf05ebba3ee120c1a118bfdd85c0fa03a8dc861443bbb56a84e5fbdf/60.jpg",
   "nointro": "Elitserien 95 (Sweden)"
  },
@@ -2479,7 +2479,7 @@
   "players": "4",
   "publisher": "Electronic Arts",
   "developer": "High Score Productions",
-  "cover": null,
+  "cover": "elitserien-96",
   "pc_img": "https://storage.googleapis.com/images.pricecharting.com/e4d9bbaa805ce2cfb93e19e861b29cdec2fdb1d168b6a059254d18c47ada3d41/60.jpg",
   "nointro": "Elitserien 96 (Sweden)"
  },
@@ -7339,7 +7339,7 @@
   "players": "4",
   "publisher": "Codemasters",
   "developer": "Audiogenic Software",
-  "cover": null,
+  "cover": "shane-warne-cricket",
   "pc_img": "https://storage.googleapis.com/images.pricecharting.com/fa05036dc11fd69f1b541ea12cb2a65e0b59c8851952750319523936dfe88fd8/60.jpg",
   "nointro": "Shane Warne Cricket (Australia)"
  },
