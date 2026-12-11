@@ -5,6 +5,10 @@ import io, json, sys, urllib.request
 from PIL import Image
 
 SITE = 'https://md-pal-archive.dj-giggle.workers.dev'
+# ScreenScraper matched these to a related game (Bloodshot, NHL 95/96, Brian Lara 96), so use the PAL box photo.
+PHOTO_ONLY = {'battle-frenzy', 'elitserien-95', 'elitserien-96', 'shane-warne-cricket'}
+# No PAL picture exists anywhere; the site shows its placeholder instead.
+SKIP = {'miracle-piano-teaching-system'}
 UA = {'user-agent': 'MDPALArchive-covers/1.0'}
 
 def get(url):
@@ -15,11 +19,11 @@ live = {g['key']: g for g in json.loads(get(SITE + '/api/games'))}
 data = json.load(open('data/games.json'))
 done, failed = [], []
 for g in data:
-    if g.get('cover'):
+    if g.get('cover') or g['key'] in SKIP:
         continue
     lg = live.get(g['key'], {})
     urls = []
-    if 'box-2D' in (lg.get('media') or []):
+    if 'box-2D' in (lg.get('media') or []) and g['key'] not in PHOTO_ONLY:
         urls.append(f"{SITE}/api/media/{g['key']}/box-2D")
     if g.get('pc_img'):
         urls.append(g['pc_img'].replace('/60.jpg', '/1600.jpg'))
