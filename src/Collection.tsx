@@ -1,20 +1,23 @@
-import { useMemo, useState } from 'react'
-import { type Game, coverUrl, gbp, owned, status, value } from './data'
+import { useEffect, useMemo, useState } from 'react'
+import { BookOpen, CircleDashed, Disc3, Gamepad2, LayoutGrid, Library, List, Package, Plus, Search, SlidersHorizontal, Sparkles, Trophy } from 'lucide-react'
+import { type Game, coverUrl, gbp, owned, pct, status, value } from './data'
 
 type Filter = 'all' | 'owned' | 'cib' | 'noman' | 'nobox' | 'missing'
-const FILTERS: [Filter, string, (g: Game) => boolean][] = [
-  ['all', 'All PAL', () => true],
-  ['owned', 'Owned', owned],
-  ['cib', 'Complete', (g) => status(g).code === 'cib'],
-  ['noman', 'Missing manual', (g) => !!(g.cart && g.box && !g.manual)],
-  ['nobox', 'Missing box', (g) => !!(g.cart && !g.box)],
-  ['missing', 'Missing', (g) => !owned(g)],
+const FILTERS: [Filter, string, (g: Game) => boolean, typeof Library][] = [
+  ['all', 'All PAL', () => true, Library],
+  ['owned', 'Owned', owned, Gamepad2],
+  ['cib', 'Complete', (g) => status(g).code === 'cib', Trophy],
+  ['noman', 'Missing manual', (g) => !!(g.cart && g.box && !g.manual), BookOpen],
+  ['nobox', 'Missing box', (g) => !!(g.cart && !g.box), Package],
+  ['missing', 'Missing', (g) => !owned(g), CircleDashed],
 ]
 type Sort = 'title' | 'year' | 'value'
 
 const select = 'min-h-11 rounded-[10px] border border-line bg-bg px-3 text-sm text-ink'
 
-export default function Collection({ games, openKey, onOpen, admin, onAdd }: { games: Game[]; openKey: string | null; onOpen: (k: string) => void; admin: boolean; onAdd: () => void }) {
+type Stats = { total: number; owned: number; cib: number; value: number }
+
+export default function Collection({ games, onOpen, admin, onAdd, onList, stats }: { games: Game[]; onOpen: (k: string) => void; admin: boolean; onAdd: () => void; onList: (keys: string[]) => void; stats: Stats }) {
   const [filter, setFilter] = useState<Filter>('all')
   const [q, setQ] = useState('')
   const [genre, setGenre] = useState('')
@@ -40,16 +43,44 @@ export default function Collection({ games, openKey, onOpen, admin, onAdd }: { g
     if (sort === 'value') list.sort((a, b) => (b.cib ?? 0) - (a.cib ?? 0))
     return list
   }, [games, filter, q, genre, publisher, players, sort])
+  useEffect(() => onList(shown.map((g) => g.key)), [shown])
 
+  const hero = [
+    { Icon: Gamepad2, label: 'Owned', value: `${stats.owned}`, sub: `of ${stats.total} PAL games`, color: '#7FA8F5' },
+    { Icon: Trophy, label: 'Complete in box', value: `${stats.cib}`, sub: `${pct(stats.cib, stats.owned)}% of what you own`, color: '#34D399' },
+    { Icon: Sparkles, label: 'Collection value', value: gbp(stats.value), sub: 'PriceCharting, Dec 2026', color: '#FFC24D' },
+  ]
   return (
     <>
+      <section aria-label="Collection summary" className="mb-5 overflow-hidden rounded-[18px] border border-line bg-[linear-gradient(120deg,#141C2E_0%,#181D27_55%,#22161B_100%)] p-5 sm:p-7">
+        <div className="flex flex-wrap items-end justify-between gap-4">
+          <div>
+            <p className="flex items-center gap-2 text-sm text-muted"><Disc3 size={16} className="text-crimson" /> PAL Sega Mega Drive · {stats.total} games</p>
+            <h1 className="mt-1 font-display text-3xl leading-tight sm:text-[40px]">g1gGLe's Mega Drive Collection</h1>
+          </div>
+          <div className="w-full max-w-md">
+            <div className="mb-1.5 flex justify-between font-mono text-xs text-muted"><span>{stats.owned} / {stats.total} owned</span><span>{pct(stats.owned, stats.total)}%</span></div>
+            <div className="h-3 overflow-hidden rounded-full bg-bg"><div className="h-full rounded-full bg-gradient-to-r from-cobalt to-crimson" style={{ width: `${Math.max(pct(stats.owned, stats.total), stats.owned ? 1 : 0)}%` }} /></div>
+          </div>
+        </div>
+        <div className="mt-5 grid grid-cols-3 gap-2.5 sm:gap-4">
+          {hero.map(({ Icon, label, value: v, sub, color }) => (
+            <div key={label} className="flex items-center gap-3 rounded-xl border border-line bg-bg/60 p-3 sm:p-4">
+              <span className="hidden h-11 w-11 shrink-0 items-center justify-center rounded-lg bg-surface-high sm:flex"><Icon size={20} style={{ color }} /></span>
+              <div className="min-w-0"><p className="truncate text-[11px] uppercase tracking-wider text-muted">{label}</p>
+                <p className="font-mono text-lg font-medium sm:text-2xl" style={{ color }}>{v}</p><p className="hidden truncate text-xs text-muted sm:block">{sub}</p></div>
+            </div>))}
+        </div>
+      </section>
+
       <section aria-label="Search and filters" className="rounded-[14px] border border-line bg-surface p-3 sm:p-4">
         <div className="flex flex-wrap items-center gap-2.5">
-          <label className="flex min-w-[220px] flex-1"><span className="sr-only">Search</span>
+          <label className="relative flex min-w-[220px] flex-1"><span className="sr-only">Search</span>
+            <Search size={17} aria-hidden className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-muted" />
             <input type="search" value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search title or publisher…"
-              className="min-h-11 w-full rounded-[10px] border border-line bg-bg px-3.5 text-ink placeholder:text-[#7D8799]" /></label>
-          <button onClick={() => setMore(!more)} aria-expanded={more} className="min-h-11 rounded-[10px] border border-line px-4 text-sm sm:hidden">
-            Filters{active ? ` (${active})` : ''}</button>
+              className="min-h-11 w-full rounded-[10px] border border-line bg-bg pl-10 pr-3.5 text-ink placeholder:text-[#7D8799]" /></label>
+          <button onClick={() => setMore(!more)} aria-expanded={more} className="inline-flex min-h-11 items-center gap-2 rounded-[10px] border border-line px-4 text-sm sm:hidden">
+            <SlidersHorizontal size={16} /> Filters{active ? ` (${active})` : ''}</button>
           <div className={`${more ? 'flex' : 'hidden'} w-full flex-wrap items-center gap-2.5 sm:flex sm:w-auto`}>
           <label><span className="sr-only">Genre</span><select className={select} value={genre} onChange={(e) => setGenre(e.target.value)}>
             <option value="">All genres</option>{genres.map((x) => <option key={x}>{x}</option>)}</select></label>
@@ -62,17 +93,17 @@ export default function Collection({ games, openKey, onOpen, admin, onAdd }: { g
           <div role="group" aria-label="View" className="flex gap-0.5 rounded-[10px] border border-line bg-bg p-[3px]">
             {(['grid', 'list'] as const).map((v) => (
               <button key={v} onClick={() => setView(v)} aria-pressed={view === v}
-                className={`min-h-[38px] rounded-[7px] px-3.5 text-[13px] font-medium ${view === v ? 'bg-cobalt text-white' : 'text-ink'}`}>
-                {v === 'grid' ? 'Cover grid' : 'Compact list'}</button>))}
+                className={`inline-flex min-h-[38px] items-center gap-1.5 rounded-[7px] px-3.5 text-[13px] font-medium ${view === v ? 'bg-cobalt text-white' : 'text-ink'}`}>
+                {v === 'grid' ? <><LayoutGrid size={15} /> Covers</> : <><List size={15} /> List</>}</button>))}
           </div>
           </div>
-          {admin && <button onClick={onAdd} className="min-h-11 rounded-[10px] border border-line px-4 text-sm font-semibold hover:bg-surface-high">+ Add game</button>}
+          {admin && <button onClick={onAdd} className="inline-flex min-h-11 items-center gap-1.5 rounded-[10px] border border-line px-4 text-sm font-semibold hover:bg-surface-high"><Plus size={16} /> Add game</button>}
         </div>
         <div className="mt-3.5 flex flex-nowrap items-center gap-2 overflow-x-auto border-t border-line pt-3.5 sm:flex-wrap">
-          {FILTERS.map(([id, label, fn]) => (
+          {FILTERS.map(([id, label, fn, Icon]) => (
             <button key={id} onClick={() => setFilter(id)} aria-pressed={filter === id}
-              className={`min-h-9 shrink-0 rounded-full border px-3.5 text-[13px] font-medium ${filter === id ? 'border-cobalt bg-cobalt text-white' : 'border-line text-[#C4C6CF]'}`}>
-              {label} <span className="font-mono opacity-85">{games.filter(fn).length}</span></button>))}
+              className={`inline-flex min-h-9 shrink-0 items-center gap-1.5 rounded-full border px-3.5 text-[13px] font-medium ${filter === id ? 'border-cobalt bg-cobalt text-white' : 'border-line text-[#C4C6CF] hover:border-[#3A4458]'}`}>
+              <Icon size={14} /> {label} <span className="font-mono opacity-85">{games.filter(fn).length}</span></button>))}
           <span className="ml-auto shrink-0 font-mono text-xs text-muted">Showing {shown.length} of {games.length}</span>
         </div>
       </section>
@@ -85,8 +116,8 @@ export default function Collection({ games, openKey, onOpen, admin, onAdd }: { g
             const st = status(g), o = owned(g)
             return (
               <button key={g.key} onClick={() => onOpen(g.key)} className="group text-left" aria-label={`${g.title}, ${o ? st.word : 'missing'}`}>
-                <div className={`relative aspect-[785/1079] overflow-hidden rounded-lg bg-surface-high ${openKey === g.key ? 'outline outline-2 outline-offset-[3px] outline-cobalt' : ''}`}>
-                  <img loading="lazy" alt="" src={coverUrl(g)} className={`h-full w-full object-cover transition ${o ? '' : 'opacity-45 grayscale'} group-hover:opacity-100`} />
+                <div className="relative aspect-[785/1079] overflow-hidden rounded-lg bg-surface-high shadow-lg shadow-black/40 ring-1 ring-white/5 transition duration-200 group-hover:-translate-y-1 group-hover:shadow-xl group-hover:shadow-black/60 group-hover:ring-cobalt/60">
+                  <img loading="lazy" alt="" src={coverUrl(g)} className={`h-full w-full object-cover transition duration-200 ${o ? '' : 'opacity-45 grayscale group-hover:opacity-80 group-hover:grayscale-0'}`} />
                   {o && <span className={`absolute right-1.5 top-1.5 rounded-[5px] px-1.5 py-0.5 font-mono text-[10px] sm:text-[11px] ${st.tone}`}>{st.badge}</span>}
                 </div>
                 <span className="mt-1.5 block text-xs font-semibold leading-tight sm:mt-2 sm:text-sm">{g.title}</span>
