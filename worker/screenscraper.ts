@@ -68,22 +68,43 @@ async function getJson(u: URL) {
 }
 
 /** Find a game: first by its No-Intro ROM name, then by a title search. */
-export async function findGame(env: SSEnv, title: string, nointro: string | null): Promise<{ game: SSGame | null; error?: string }> {
+export async function findGame(env: SSEnv, title: string, nointro: string | null, aliases?: string[]): Promise<{ game: SSGame | null; error?: string }> {
   if (nointro) {
     const r = await getJson(ssUrl(env, 'jeuInfos.php', { systemeid: MEGADRIVE, romtype: 'rom', romnom: nointro + '.md' }))
     if (r.ok && r.data?.response?.jeu) return { game: r.data.response.jeu }
     if (!r.ok && r.status !== 404 && r.status !== 400) return { game: null, error: `${r.status} ${r.text.slice(0, 80)}` }
   }
-  const s = await getJson(ssUrl(env, 'jeuRecherche.php', { systemeid: MEGADRIVE, recherche: title }))
-  if (!s.ok) return { game: null, error: s.status === 404 ? undefined : `${s.status} ${s.text.slice(0, 80)}` }
-  const list: SSGame[] = s.data?.response?.jeux ?? []
+  // Search by our title first, then by any known ScreenScraper names for games whose PAL title differs.
   const norm = (t: string) => t.toLowerCase().replace(/[^a-z0-9]/g, '')
-  const want = norm(title)
-  const best = list.find((j) => j.noms?.some((n) => norm(n.text) === want)) ?? list.find((j) => j.id) ?? null
-  return { game: best && best.id ? best : null }
+  const names = [title, ...(aliases ?? [])]
+  let fallback: SSGame | null = null
+  for (const name of names) {
+    const s = await getJson(ssUrl(env, 'jeuRecherche.php', { systemeid: MEGADRIVE, recherche: name }))
+    if (!s.ok) { if (s.status === 404) continue; return { game: null, error: `${s.status} ${s.text.slice(0, 80)}` } }
+    const list: SSGame[] = (s.data?.response?.jeux ?? []).filter((j: SSGame) => j.id)
+    const exact = list.find((j) => j.noms?.some((n) => names.some((w) => norm(n.text) === norm(w))))
+    if (exact) return { game: exact }
+    fallback ??= list[0] ?? null
+  }
+  return { game: fallback }
 }
 
 /** URL for downloading one media file of a game (credentials added server-side). */
 export function mediaUrl(env: SSEnv, ssId: string, type: string, region: string, maxwidth = 800) {
   return ssUrl(env, 'mediaJeu.php', { systemeid: MEGADRIVE, jeuid: ssId, media: region ? `${type}(${region})` : type, maxwidth: String(maxwidth), outputformat: type.startsWith('ss') ? 'png' : 'jpg' })
+}
+
+/** Other names ScreenScraper knows these games by (PAL titles often differ). */
+export const SS_ALIASES: Record<string, string[]> = {
+  'champions-world-class-soccer-endorsed-by-ryan-giggs': ['Champions World Class Soccer'],
+  'chakan-the-forever-man': ['Chakan', 'Chakan : The Forever Man'],
+  'disney-collection-quackshot-and-castle-of-illusion': ['Disney Collection', 'Castle of Illusion / Quackshot', 'Classic Collection Disney'],
+  'double-hits': ['Double Hits', 'Double Hit'],
+  'ghouls-n-ghosts': ["Ghouls'n Ghosts", "Ghouls 'n Ghosts", 'Ghouls N Ghosts', 'Dai Makaimura'],
+  'james-pond-3-operation-starfish': ['James Pond 3', 'James Pond 3 : Operation Starfi5h', 'Operation Starfish'],
+  'lotus-ii-r-e-c-s': ['Lotus II', 'Lotus II : RECS', 'Lotus 2', 'Lotus II R.E.C.S.'],
+  'sensible-soccer-european-champions': ['Sensible Soccer', 'Sensible Soccer : European Champions'],
+  'the-duel-test-drive-ii': ['The Duel : Test Drive II', 'Test Drive II : The Duel', 'Test Drive II', 'The Duel'],
+  'the-smurfs-travel-the-world': ['The Smurfs Travel the World', 'Smurfs Travel the World', 'Les Schtroumpfs Autour du Monde', 'The Smurfs 2'],
+  'winter-olympics-lillehammer-94': ['Winter Olympics', 'Winter Olympic Games', "Winter Olympics : Lillehammer '94"],
 }

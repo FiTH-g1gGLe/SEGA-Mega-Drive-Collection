@@ -1,5 +1,5 @@
 import gamesData from '../data/games.json'
-import { findGame, mediaUrl, summarise, ssUrl, type SSEnv } from './screenscraper'
+import { SS_ALIASES, findGame, mediaUrl, summarise, ssUrl, type SSEnv } from './screenscraper'
 import { genre, players } from './normalise'
 import { checkPassword, isAdmin, loginCookie, logoutCookie } from './auth'
 
@@ -58,11 +58,11 @@ async function seedIfEmpty(env: Env) {
 async function fetchBatch(env: Env, limit = BATCH) {
   const todo = await env.DB.prepare(
     `SELECT g.key, g.title, g.nointro, g.cover FROM games g LEFT JOIN game_meta m ON m.game_key = g.key
-     WHERE m.game_key IS NULL OR (m.status = 'error' AND m.tries < 3) ORDER BY g.title LIMIT ?`,
+     WHERE m.game_key IS NULL OR (m.status = 'error' AND m.tries < 3) OR (m.status = 'notfound' AND m.tries < 2) ORDER BY g.title LIMIT ?`,
   ).bind(limit).all<{ key: string; title: string; nointro: string | null; cover: string | null }>()
   const done: string[] = []
   for (const g of todo.results) {
-    const { game, error } = await findGame(env, g.title, g.nointro)
+    const { game, error } = await findGame(env, g.title, g.nointro, SS_ALIASES[g.key])
     if (game) {
       const s = summarise(game)
       await env.DB.prepare(
@@ -102,7 +102,7 @@ async function listGames(env: Env) {
 }
 
 export default {
-  async fetch(request: Request, env: Env): Promise<Response> {
+  async fetch(request: Request, env: Env, ctx: ExecutionContext): Promise<Response> {
     const url = new URL(request.url)
     const path = url.pathname
 
@@ -185,6 +185,8 @@ export default {
 
     if (path === '/api/games') {
       await seedIfEmpty(env)
+      // Quietly look up a few games still missing ScreenScraper info whenever the site is opened.
+      ctx.waitUntil(fetchBatch(env, 4).catch(() => {}))
       return json(await listGames(env), 200, { 'cache-control': 'no-store' })
     }
 
