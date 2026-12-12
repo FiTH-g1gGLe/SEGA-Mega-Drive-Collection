@@ -55,9 +55,9 @@ export default function Collection({ games, onOpen, admin, onAdd, onList, stats 
   }, [q])
 
   const hero = [
-    { Icon: Gamepad2, label: 'Owned', value: `${stats.owned}`, sub: `of ${stats.total} PAL games`, color: '#7FA8F5' },
-    { Icon: Trophy, label: 'Complete in box', value: `${stats.cib}`, sub: `${pct(stats.cib, stats.owned)}% of what you own`, color: '#34D399' },
-    { Icon: Sparkles, label: 'Collection value', value: gbp(stats.value), sub: 'PriceCharting, Dec 2026', color: '#FFC24D' },
+    { Icon: Gamepad2, label: 'Owned', short: 'Owned', value: `${stats.owned}`, sub: `of ${stats.total} PAL games`, color: '#7FA8F5' },
+    { Icon: Trophy, label: 'Complete in box', short: 'CIB', value: `${stats.cib}`, sub: `${pct(stats.cib, stats.owned)}% of what you own`, color: '#34D399' },
+    { Icon: Sparkles, label: 'Collection value', short: 'Value', value: gbp(stats.value), sub: 'PriceCharting, Dec 2026', color: '#FFC24D' },
   ]
   return (
     <>
@@ -66,10 +66,10 @@ export default function Collection({ games, onOpen, admin, onAdd, onList, stats 
           <div className="mb-1.5 flex justify-between font-mono text-xs text-muted"><span className="flex items-center gap-1.5"><Disc3 size={14} className="text-crimson" /> {stats.owned} / {stats.total} PAL games owned</span><span>{pct(stats.owned, stats.total)}%</span></div>
           <div className="h-3 overflow-hidden rounded-full bg-bg"><div className="h-full rounded-full bg-gradient-to-r from-cobalt to-crimson" style={{ width: `${Math.max(pct(stats.owned, stats.total), stats.owned ? 1 : 0)}%` }} /></div>
           <div className="mt-4 grid grid-cols-3 gap-2.5 sm:gap-4">
-            {hero.map(({ Icon, label, value: v, sub, color }) => (
+            {hero.map(({ Icon, label, short, value: v, sub, color }) => (
               <div key={label} className="flex items-center gap-3 rounded-xl border border-line bg-bg/60 p-3 sm:p-4">
                 <span className="hidden h-11 w-11 shrink-0 items-center justify-center rounded-lg bg-surface-high sm:flex"><Icon size={20} style={{ color }} /></span>
-                <div className="min-w-0"><p className="truncate text-[11px] uppercase tracking-wider text-muted">{label}</p>
+                <div className="min-w-0"><p className="truncate text-[11px] uppercase tracking-wider text-muted"><span className="sm:hidden">{short}</span><span className="hidden sm:inline">{label}</span></p>
                   <p className="font-mono text-lg font-medium sm:text-2xl" style={{ color }}>{v}</p><p className="hidden truncate text-xs text-muted sm:block">{sub}</p></div>
               </div>))}
           </div>
@@ -103,7 +103,7 @@ export default function Collection({ games, onOpen, admin, onAdd, onList, stats 
           </div>
           {admin && <button onClick={onAdd} aria-label="Add game" className="inline-flex min-h-11 items-center gap-1.5 rounded-[10px] border border-line bg-bg px-3.5 text-sm font-semibold hover:bg-surface-high sm:bg-transparent sm:px-4"><Plus size={16} /><span className="hidden sm:inline"> Add game</span></button>}
         </div>
-        <div className="flex flex-nowrap items-center gap-2 overflow-x-auto sm:mt-3.5 sm:flex-wrap sm:border-t sm:border-line sm:pt-3.5">
+        <div className="-mx-3 flex flex-nowrap items-center gap-2 overflow-x-auto px-3 [scrollbar-width:none] sm:mx-0 sm:mt-3.5 sm:px-0 [&::-webkit-scrollbar]:hidden sm:flex-wrap sm:border-t sm:border-line sm:pt-3.5">
           {FILTERS.map(([id, label, fn, Icon]) => (
             <button key={id} onClick={() => setFilter(id)} aria-pressed={filter === id}
               className={`inline-flex min-h-9 shrink-0 items-center gap-1.5 rounded-full border px-3.5 text-[13px] font-medium ${filter === id ? 'border-cobalt bg-cobalt text-white' : 'border-line text-[#C4C6CF] hover:border-[#3A4458]'}`}>
@@ -119,12 +119,12 @@ export default function Collection({ games, onOpen, admin, onAdd, onList, stats 
           {shown.map((g) => {
             const st = status(g), o = owned(g)
             return (
-              <button key={g.key} onClick={() => onOpen(g.key)} className="group text-left" aria-label={`${g.title}, ${o ? st.word : 'missing'}`}>
+              <button key={g.key} onClick={() => onOpen(g.key)} className="group flex flex-col justify-start text-left" aria-label={`${g.title}, ${o ? st.word : 'missing'}`}>
                 <div className="relative aspect-[785/1079] overflow-hidden rounded-lg bg-surface-high shadow-lg shadow-black/40 ring-1 ring-white/5 transition duration-200 group-hover:-translate-y-1 group-hover:shadow-xl group-hover:shadow-black/60 group-hover:ring-cobalt/60">
                   <img loading="lazy" alt="" src={coverUrl(g)} className={`h-full w-full object-cover transition duration-200 ${o ? '' : 'opacity-45 grayscale group-hover:opacity-80 group-hover:grayscale-0'}`} />
                   {o && <span className={`absolute right-1.5 top-1.5 rounded-[5px] px-1.5 py-0.5 font-mono text-[10px] sm:text-[11px] ${st.tone}`}>{st.badge}</span>}
                 </div>
-                <span className="mt-1.5 block text-xs font-semibold leading-tight sm:mt-2 sm:text-sm">{g.title}</span>
+                <span className="mt-1.5 line-clamp-2 text-xs font-semibold leading-tight sm:mt-2 sm:text-sm">{g.title}</span>
                 <span className={`mt-0.5 hidden font-mono text-xs sm:block ${o ? '' : 'text-muted'}`} style={o ? { color: 'var(--color-muted)' } : undefined}>
                   {o ? `${st.word} · ${gbp(value(g))}` : [g.year, g.publisher].filter(Boolean).join(' · ')}
                 </span>
@@ -142,7 +142,7 @@ export default function Collection({ games, onOpen, admin, onAdd, onList, stats 
                 <span className="w-12 font-mono text-[13px] text-muted">{g.year}</span>
                 <span className="hidden w-36 truncate text-[13px] text-muted sm:block">{g.publisher}</span>
                 {(['cart', 'box', 'manual'] as const).map((k) => (
-                  <span key={k} className={`w-12 rounded-md border border-line py-1 text-center font-mono text-xs ${g[k] ? 'bg-cobalt text-white' : 'text-[#7D8799]'}`}>{k === 'manual' ? 'Man' : k[0].toUpperCase() + k.slice(1)}</span>))}
+                  <span key={k} className={`w-[60px] rounded-md border border-line py-1 text-center font-mono text-xs ${g[k] ? 'border-cobalt bg-cobalt text-white' : 'text-[#7D8799]'}`}>{k[0].toUpperCase() + k.slice(1)}</span>))}
                 <span className="w-20 text-right font-mono text-xs text-muted">{o ? gbp(value(g)) : ''}</span>
                 <span className="sr-only">{st.word}</span>
               </button>)

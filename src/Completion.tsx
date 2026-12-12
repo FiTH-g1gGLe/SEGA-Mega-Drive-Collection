@@ -39,7 +39,7 @@ function Hunt({ title, desc, list, tag, onOpen, Icon }: { title: string; desc: s
 function Breakdown({ title, games, field, Icon }: { title: string; games: Game[]; field: 'publisher' | 'genre'; Icon: typeof Disc3 }) {
   const rows = useMemo(() => {
     const m = new Map<string, { n: number; o: number }>()
-    for (const g of games) { const k = g[field] || 'Unknown'; const r = m.get(k) ?? { n: 0, o: 0 }; r.n++; if (owned(g)) r.o++; m.set(k, r) }
+    for (const g of games) { const k = g[field]; if (!k || k === 'Unknown') continue; const r = m.get(k) ?? { n: 0, o: 0 }; r.n++; if (owned(g)) r.o++; m.set(k, r) }
     return [...m.entries()].sort((a, b) => b[1].n - a[1].n).slice(0, 10)
   }, [games, field])
   return (

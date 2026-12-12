@@ -14,6 +14,15 @@ const PARTS = [
   { k: 'manual', label: 'Manual', Icon: BookOpen },
 ] as const
 
+/** "1992-12-18" -> "18 Dec 1992"; "1992" stays "1992". */
+function niceDate(r?: string | null): string | null {
+  if (!r) return null
+  const m = r.match(/^(\d{4})(?:-(\d{2}))?(?:-(\d{2}))?/)
+  if (!m) return r
+  const months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec']
+  return [m[3] ? String(+m[3]) : '', m[2] ? months[+m[2] - 1] : '', m[1]].filter(Boolean).join(' ')
+}
+
 export default function GamePage({ game, prev, next, admin, onBack, onGo, onToggle, onRemove }: Props) {
   const [d, setD] = useState<GameDetail | null>(null)
   const [shot, setShot] = useState<string>('front')
@@ -43,7 +52,7 @@ export default function GamePage({ game, prev, next, admin, onBack, onGo, onTogg
   const current = views.find((v) => v.id === shot) ?? views[0]
   const screens = (['sstitle', 'ss'] as const).filter((t) => media[t])
   const facts: { Icon: typeof Calendar; label: string; value?: string | null }[] = [
-    { Icon: Calendar, label: 'Released', value: d?.release ?? game.year },
+    { Icon: Calendar, label: 'Released', value: niceDate(d?.release) ?? game.year },
     { Icon: Building2, label: 'Publisher', value: d?.ss_publisher ?? game.publisher },
     { Icon: CodeXml, label: 'Developer', value: d?.ss_developer ?? d?.developer },
     { Icon: Users, label: 'Players', value: (d?.ss_players ?? game.players) ? `${d?.ss_players ?? game.players} player${(d?.ss_players ?? game.players) === '1' ? '' : 's'}` : null },
@@ -139,11 +148,11 @@ export default function GamePage({ game, prev, next, admin, onBack, onGo, onTogg
               </section>)}
             {!d && <p className="text-muted">Loading details…</p>}
 
-            <section className="grid grid-cols-1 gap-2.5 sm:grid-cols-2">
+            <section className="grid grid-cols-2 gap-2 sm:gap-2.5">
               {facts.filter((f) => f.value).map(({ Icon, label, value: v }) => (
-                <div key={label} className="flex items-center gap-3 rounded-xl border border-line bg-surface p-3.5">
-                  <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-surface-high"><Icon size={18} className="text-[#7FA8F5]" /></span>
-                  <div className="min-w-0"><p className="text-[11px] uppercase tracking-wider text-muted">{label}</p><p className="truncate">{v}</p></div>
+                <div key={label} className="flex items-center gap-2.5 rounded-xl border border-line bg-surface p-2.5 sm:gap-3 sm:p-3.5">
+                  <span className="hidden h-10 w-10 shrink-0 sm:flex items-center justify-center rounded-lg bg-surface-high"><Icon size={18} className="text-[#7FA8F5]" /></span>
+                  <div className="min-w-0"><p className="flex items-center gap-1.5 text-[11px] uppercase tracking-wider text-muted"><Icon size={12} className="text-[#7FA8F5] sm:hidden" />{label}</p><p className="truncate text-[15px] sm:text-base">{v}</p></div>
                 </div>))}
             </section>
 

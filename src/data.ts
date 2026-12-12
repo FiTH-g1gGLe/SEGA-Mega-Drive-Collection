@@ -35,8 +35,8 @@ export const owned = (g: Game) => !!(g.cart || g.box || g.manual)
 
 export function status(g: Game): Status {
   if (g.cart && g.box && g.manual) return { code: 'cib', badge: 'CIB', word: 'Complete', tone: 'bg-[#064E3B] text-[#A7F3D0]' }
-  if (g.cart && g.box) return { code: 'boxed', badge: 'C + B', word: 'Boxed, no manual', tone: 'bg-[#451A03] text-[#FDE68A]' }
-  if (g.cart) return { code: 'loose', badge: 'Cart', word: 'Loose cart', tone: 'bg-[#222938] text-[#C4C6CF]' }
+  if (g.cart && g.box) return { code: 'boxed', badge: 'Boxed', word: 'Boxed, no manual', tone: 'bg-[#451A03] text-[#FDE68A]' }
+  if (g.cart) return { code: 'loose', badge: 'Loose', word: 'Loose cart', tone: 'bg-[#222938] text-[#C4C6CF]' }
   if (g.box || g.manual) return { code: 'part', badge: 'Part', word: 'Box or manual only', tone: 'bg-[#222938] text-[#C4C6CF]' }
   return { code: 'none', badge: '', word: 'Not owned', tone: '' }
 }
