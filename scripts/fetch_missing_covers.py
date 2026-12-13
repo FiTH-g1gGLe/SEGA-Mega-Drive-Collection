@@ -6,7 +6,7 @@ from PIL import Image
 
 SITE = 'https://md-pal-archive.dj-giggle.workers.dev'
 # ScreenScraper matched these to a related game (Bloodshot, NHL 95/96, Brian Lara 96), so use the PAL box photo.
-PHOTO_ONLY = {'elitserien-95', 'elitserien-96', 'shane-warne-cricket'}
+PHOTO_ONLY = {'elitserien-95', 'elitserien-96', 'shane-warne-cricket', 'mike-ditka-power-football'}  # last one: ScreenScraper only has a fan-made box
 # No PAL picture exists anywhere; the site shows its placeholder instead.
 SKIP = {'miracle-piano-teaching-system'}
 UA = {'user-agent': 'MDPALArchive-covers/1.0'}
