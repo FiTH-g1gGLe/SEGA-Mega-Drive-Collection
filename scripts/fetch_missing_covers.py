@@ -30,7 +30,7 @@ for g in data:
     lg = live.get(g['key'], {})
     urls = []
     if 'box-2D' in (lg.get('media') or []) and g['key'] not in PHOTO_ONLY:
-        urls.append(f"{SITE}/api/media/{g['key']}/box-2D")
+        urls.append(f"{SITE}/api/media/{g['key']}/box-2D?fresh=1")  # skip any old edge-cached copy
     if g.get('pc_img'):
         urls.append(g['pc_img'].replace('/60.jpg', '/1600.jpg'))
     for u in urls:
