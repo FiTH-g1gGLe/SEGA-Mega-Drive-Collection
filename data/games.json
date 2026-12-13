@@ -6257,6 +6257,24 @@
   "nointro": "Prince of Persia (Europe)"
  },
  {
+  "key": "pro-action-replay",
+  "title": "Pro Action Replay",
+  "pc_id": "2578727",
+  "pc_slug": "pro-action-replay",
+  "loose": 16.77,
+  "cib": 25.5,
+  "new": 64.0,
+  "item_box": 21.14,
+  "genre": "Utility",
+  "year": null,
+  "players": null,
+  "publisher": "Datel Electronics",
+  "developer": "Datel Electronics",
+  "cover": "pro-action-replay",
+  "pc_img": null,
+  "nointro": null
+ },
+ {
   "key": "probotector",
   "title": "Probotector",
   "pc_id": "45900",
