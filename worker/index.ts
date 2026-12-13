@@ -24,7 +24,9 @@ const PREFETCH = ['box-2D', 'box-2D-back', 'support-2D', 'sstitle', 'ss'] as con
 // or "ss"/world scans when it has no PAL one; those are dropped so the site never shows them.
 const PAL_REGIONS = new Set(['eu', 'uk', 'fr', 'de', 'sp', 'it', 'nl', 'se', 'dk', 'fi', 'no', 'pt', 'gr', 'au', 'nz'])
 const PACKAGING = new Set(['box-2D', 'box-2D-back', 'box-3D', 'support-2D', 'manuel'])
-type MediaInfo = { type: string; region: string; format?: string; url?: string }
+// from: the ScreenScraper region to download from, when region was relabelled by hand
+// (e.g. a UK release sold in the same box as the US one).
+type MediaInfo = { type: string; region: string; format?: string; url?: string; from?: string }
 function palMedia(json: string | null | undefined): Record<string, MediaInfo> {
   const all = json ? JSON.parse(json) as Record<string, MediaInfo> : {}
   return Object.fromEntries(Object.entries(all).filter(([t, v]) => !PACKAGING.has(t) || PAL_REGIONS.has(v.region)))
@@ -221,7 +223,7 @@ export default {
       const cache = (caches as unknown as { default: Cache }).default
       const hit = await cache.match(request)
       if (hit) return hit
-      const res = await fetch(info.url ?? mediaUrl(env, m!.ss_id, type, info.region), { headers: { 'user-agent': 'MDPALArchive/1.0' } })
+      const res = await fetch(info.url ?? mediaUrl(env, m!.ss_id, type, info.from ?? info.region), { headers: { 'user-agent': 'MDPALArchive/1.0' } })
       if (!res.ok || !(res.headers.get('content-type') ?? '').startsWith('image')) return new Response('image unavailable', { status: 502 })
       const buf = await res.arrayBuffer()
       const ct = res.headers.get('content-type') ?? 'image/png'
